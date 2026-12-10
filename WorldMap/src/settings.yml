@@ -1,0 +1,31 @@
+---
+strategy: static
+no_screen_padding: 'no'
+dark_mode: 'no'
+static_data: ''
+polling_verb: get
+framework_version: 3.4.6
+serverless_language: ''
+refresh_interval_floor: ''
+polling_url: ''
+polling_headers:
+polling_body:
+id: 345771
+oauth_enabled: 'false'
+oauth_pkce_enabled: 'no'
+custom_fields:
+- keyname: author_bio
+  field_type: author_bio
+  name: About This Plugin
+  description: Your own travel map. Keep track of the countries you have visited. Map based on <a href=https://github.com/flekschas/simple-world-map>Simple World Map</a> by Al MacDonald, edited by Fritz Lekschas, <a href=https://creativecommons.org/licenses/by-sa/3.0/>CC BY-SA 3.0</a>.
+  category: personal,life
+  email_address: agency@dute.dev
+- keyname: visited
+  field_type: string
+  name: Visited Countries
+  description: 'ISO 3166-1 **alpha-2** Country Codes. Optionally add a color per country as `code:color` (e.g. `fr:blue`) — colors only show on color-capable TRMNL devices; plain codes and b&w devices stay black. Colors: red, orange, yellow, lime, green, cyan, blue, violet, purple, pink.'
+  help_text: You can use <a href=https://worldmap-picker.pages.dev>Country Picker</a> to generate the string of visited countries with an UI
+  placeholder: es, us:red, ca, fr:blue, ...
+name: Visited Countries
+description: Your own travel map
+refresh_interval: 1440

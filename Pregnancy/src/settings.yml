@@ -1,0 +1,33 @@
+---
+strategy: polling
+no_screen_padding: 'yes'
+dark_mode: 'no'
+static_data: ''
+polling_verb: get
+framework_version: 3.4.6
+serverless_language: ''
+polling_url: https://trmnlpregnancytracker.pages.dev/recipe/{{ edd }}.json
+polling_headers: ''
+polling_body: ''
+id: 249841
+custom_fields:
+- keyname: pregnancy_tracker
+  field_type: author_bio
+  name: Pregnancy Tracker
+  description: Track your baby's growth and due date.
+  category: life,personal
+  github_url: https://github.com/JosemyDuarte
+  email_address: agency@dute.dev
+- keyname: edd
+  field_type: date
+  name: Expected Delivery Date
+  description: Enter your expected due date
+  help_text: Use the calendar to pick your due date
+- keyname: baby_name
+  field_type: string
+  name: Baby's Name
+  description: Used in the bottom-right of the title bar. Code names okay!
+  placeholder: Baby
+name: Pregnancy Tracker
+refresh_interval: 1440
+description: Baby growth and due date tracker

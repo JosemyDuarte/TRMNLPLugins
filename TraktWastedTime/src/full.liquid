@@ -1,0 +1,53 @@
+<section class="layout layout--col gap--small h--full w--full">
+
+  <div class="flex flex--row flex--center gap--xlarge w--full">
+    <div class="flex flex--col flex--center gap--none">
+      <span class="value value--xxlarge lg:value--mega value--tnums" data-value-fit="true">{{ days_d }}</span>
+      <span class="label label--base lg:label--xxlarge 4bit:label--gray">days sacrificed to the screen</span>
+    </div>
+    <div class="divider divider--v divider--on-white"></div>
+    <div class="flex flex--col flex--center gap--none">
+      <span class="value value--xxlarge lg:value--mega value--tnums" data-value-fit="true">{{ weeks_d }}</span>
+      <span class="label label--base lg:label--xxlarge 4bit:label--gray">weeks lost</span>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="flex flex--row flex--center gap--none w--full">
+    <div class="flex flex--col flex--center gap--none w--full">
+      <span class="value value--large lg:value--xlarge value--tnums" data-value-fit="true">{{ movies_d }}</span>
+      <span class="label label--small lg:label--large 4bit:label--gray">movies</span>
+    </div>
+    <div class="divider divider--v divider--on-white h--[64px] lg:h--[88px]"></div>
+    <div class="flex flex--col flex--center gap--none w--full">
+      <span class="value value--large lg:value--xlarge value--tnums" data-value-fit="true">{{ shows_d }}</span>
+      <span class="label label--small lg:label--large 4bit:label--gray">shows</span>
+    </div>
+    <div class="divider divider--v divider--on-white h--[64px] lg:h--[88px]"></div>
+    <div class="flex flex--col flex--center gap--none w--full">
+      <span class="value value--large lg:value--xlarge value--tnums" data-value-fit="true">{{ eps_d }}</span>
+      <span class="label label--small lg:label--large 4bit:label--gray">episodes</span>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="flex flex--col gap--small w--full">
+    <span class="label label--inverted label--small lg:label--large">Where your hours went · {{ year_percent }}% of a year</span>
+    <div class="progress-bar progress-bar--large w--full">
+      <div class="content">
+        <span class="label label--small lg:label--xlarge">Movies · {{ movie_pct }}% · {{ moviehrs_d }} hrs</span>
+        <span class="label label--small lg:label--xlarge">TV · {{ tv_pct }}% · {{ tvhrs_d }} hrs</span>
+      </div>
+      <div class="track lg:h--[56px]"><div class="fill" style="width: {{ movie_pct }}%"></div></div>
+    </div>
+  </div>
+
+</section>
+
+<div class="title_bar">
+  <img class="image" src="{{ trakt_icon }}">
+  <span class="title">{{ trmnl.plugin_settings.instance_name }}</span>
+  <span class="instance">Powered by Trakt</span>
+</div>

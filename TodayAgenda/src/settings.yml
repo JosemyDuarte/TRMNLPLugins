@@ -1,0 +1,27 @@
+---
+strategy: plugin_merge
+no_screen_padding: 'no'
+dark_mode: 'no'
+static_data: ''
+polling_verb: get
+framework_version: 3.4.7
+serverless_language: ''
+refresh_interval_floor: ''
+polling_url: ''
+polling_headers:
+polling_body:
+id: 557232
+oauth_enabled: 'false'
+oauth_pkce_enabled: 'no'
+custom_fields:
+- keyname: author_bio
+  field_type: author_bio
+  name: About This Plugin
+  description: 'Plugin Merge of your Apple Calendar and Apple Reminders, both synced with the TRMNL Companion iOS app. Shows your reminders still to do (overdue, due today or without a date) and the events of today, tomorrow and the day after.
+
+    '
+  category: calendar,personal
+  email_address: agency@dute.dev
+name: CalExp
+description: Apple Calendar + Reminders today
+refresh_interval:

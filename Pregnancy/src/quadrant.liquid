@@ -1,0 +1,20 @@
+<section class="layout layout--col layout--center gap--small w--full h--full text--center">
+
+  <div class="flex flex--col flex--center gap--none">
+    <span class="value value--large lg:value--xlarge value--tnums">Week {{ current_week }}</span>
+    <span class="label label--base lg:label--large">{{ days_remaining }} days left &middot; {{ progress_percentage }}%</span>
+  </div>
+
+  <div class="progress-bar progress-bar--base lg:progress-bar--large w--full">
+    <div class="track">
+      <div class="fill 1bit:bg--black" style="width: {{ progress_percentage }}%"></div>
+    </div>
+  </div>
+
+  <span class="title lg:title--large" data-clamp="2">{{ baby_size }}</span>
+
+</section>
+<div class="title_bar">
+  <span class="title">Pregnancy Tracker</span>
+  <span class="instance">{{ trmnl.plugin_settings.custom_fields_values.baby_name }}</span>
+</div>

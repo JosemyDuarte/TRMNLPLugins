@@ -1,0 +1,19 @@
+# EspressoRecipe/.trmnlp.yml
+# Mock data for local preview. Run: ./scripts/preview.sh EspressoRecipe
+watch:
+  - src
+  - .trmnlp.yml
+
+variables:
+  trmnl:
+    plugin_settings:
+      instance_name: "Espresso Recipe"
+      custom_fields_values:
+        bean_name: "Yirgacheffe Natural"
+        origin: "Ethiopia"
+        dose_g: "18"
+        yield_g: "36"
+        time_s: "28"
+        grind_setting: "11"
+        roast_date: "2026-02-20"
+        notes: "Blueberry, dark chocolate, jasmine finish. Bloom 4s at 93°C."

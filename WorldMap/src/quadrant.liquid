@@ -1,0 +1,28 @@
+<section class="layout layout--col layout--center gap--none w--full h--full">
+
+  <span class="label label--gray label--base">Countries Visited</span>
+
+  {% if vcount == 0 %}
+  <span class="label label--small label--gray 1bit:text--black">No countries yet — add ISO codes in settings</span>
+  {% else %}
+  <div class="flex flex--col flex--center gap--none">
+    <span class="value value--xxxlarge lg:value--mega value--tnums" data-value-fit="true">{{ vcount }}</span>
+    <span class="label label--base">of {{ total }}</span>
+  </div>
+  <div class="hidden lg:visible progress-bar progress-bar--base w--full">
+    <div class="content">
+      <span class="label label--small lg:label--xlarge">Explored</span>
+      <span class="value value--xxsmall lg:value--small value--tnums">{{ pct }}%</span>
+    </div>
+    <div class="track">
+      <div class="fill" style="width: {{ pct }}%"></div>
+    </div>
+  </div>
+  {% endif %}
+
+</section>
+<div class="title_bar">
+  <img class="image" src="https://trmnl.com/rails/active_storage/blobs/proxy/eyJfcmFpbHMiOnsiZGF0YSI6MTc1NDQ4NjMsInB1ciI6ImJsb2JfaWQifX0=--09d8ea59d28346c652e6b36742c6fcad1f91305a/Gemini_Generated_Image_812dox812dox812d-2.png">
+  <span class="title">{{ trmnl.plugin_settings.instance_name | default: "Countries Visited" }}</span>
+  <span class="instance portrait:hidden">{{ vcount }} / {{ total }}</span>
+</div>

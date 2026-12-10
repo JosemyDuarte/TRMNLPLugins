@@ -1,0 +1,51 @@
+<section class="layout layout--col gap--small h--full w--full">
+
+  <!-- Hero: total days -->
+  <div class="flex flex--col flex--center gap--none w--full">
+    <span class="value value--large lg:value--mega value--tnums" data-value-fit="true">{{ days_d }}</span>
+    <span class="label label--base lg:label--xxlarge 4bit:label--gray">days down the drain</span>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- Movies row -->
+  <div class="flex flex--col flex--center gap--none w--full">
+    <span class="label label--base lg:label--xxlarge label--inverted">Movies</span>
+    <div class="flex flex--row flex--center gap--none w--full">
+      <div class="flex flex--col flex--center gap--none w--full">
+        <span class="value value--base lg:value--xlarge value--tnums" data-value-fit="true">{{ movies_d }}</span>
+        <span class="label label--base lg:label--xxlarge 4bit:label--gray">watched</span>
+      </div>
+      <div class="divider divider--v divider--on-white"></div>
+      <div class="flex flex--col flex--center gap--none w--full">
+        <span class="value value--base lg:value--xlarge value--tnums" data-value-fit="true">{{ moviehrs_d }}</span>
+        <span class="label label--base lg:label--xxlarge 4bit:label--gray">hours</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- Episodes row -->
+  <div class="flex flex--col flex--center gap--none w--full">
+    <span class="label label--base lg:label--xxlarge label--inverted">Episodes</span>
+    <div class="flex flex--row flex--center gap--none w--full">
+      <div class="flex flex--col flex--center gap--none w--full">
+        <span class="value value--base lg:value--xlarge value--tnums" data-value-fit="true">{{ eps_d }}</span>
+        <span class="label label--base lg:label--xxlarge 4bit:label--gray">watched</span>
+      </div>
+      <div class="divider divider--v divider--on-white"></div>
+      <div class="flex flex--col flex--center gap--none w--full">
+        <span class="value value--base lg:value--xlarge value--tnums" data-value-fit="true">{{ tvhrs_d }}</span>
+        <span class="label label--base lg:label--xxlarge 4bit:label--gray">hours</span>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+<div class="title_bar">
+  <img class="image" src="{{ trakt_icon }}">
+  <span class="title">{{ trmnl.plugin_settings.instance_name }}</span>
+  <span class="instance">Powered by Trakt</span>
+</div>

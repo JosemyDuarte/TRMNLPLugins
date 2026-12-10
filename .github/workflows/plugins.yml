@@ -1,0 +1,115 @@
+name: Plugins
+
+# Checks every TRMNL plugin a PR touches, and keeps its committed preview
+# screenshots in sync. Changes to scripts/ or this workflow check every plugin.
+on:
+  pull_request:
+  workflow_dispatch: # check every plugin on demand
+
+permissions:
+  contents: read
+
+concurrency:
+  group: plugins-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  detect:
+    name: Detect plugins
+    runs-on: ubuntu-latest
+    outputs:
+      check: ${{ steps.plugins.outputs.check }}
+      render: ${{ steps.plugins.outputs.render }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: plugins
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          # A plugin is a top-level directory with a src/ folder.
+          all=$(ls -d */src 2>/dev/null | cut -d/ -f1 | sort)
+          if [ -z "${BASE_SHA}" ]; then
+            changed=""; tooling=1   # workflow_dispatch: check everything, render nothing
+          else
+            changed=$(git diff --name-only "${BASE_SHA}...HEAD")
+            tooling=$(printf '%s\n' "${changed}" | grep -qE '^(scripts/|\.github/workflows/plugins\.yml$)' && echo 1 || echo 0)
+          fi
+          # Screenshot-only changes (*/previews/*) don't count as touching a plugin.
+          touched=$(printf '%s\n' "${changed}" | grep -v '^[^/]*/previews/' | cut -d/ -f1 | sort -u | comm -12 - <(printf '%s\n' "${all}"))
+          if [ "${tooling}" = 1 ]; then check="${all}"; else check="${touched}"; fi
+          to_json() { python3 -c 'import json,sys; print(json.dumps(sys.stdin.read().split()))'; }
+          echo "check=$(printf '%s\n' "${check}" | to_json)" >> "${GITHUB_OUTPUT}"
+          echo "render=$(printf '%s\n' "${touched}" | to_json)" >> "${GITHUB_OUTPUT}"
+          echo "Check: ${check:-none}" | tr '\n' ' '; echo
+          echo "Render screenshots: ${touched:-none}" | tr '\n' ' '; echo
+
+  check:
+    name: Check ${{ matrix.plugin }}
+    needs: detect
+    if: needs.detect.outputs.check != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        plugin: ${{ fromJSON(needs.detect.outputs.check) }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Lint (trmnlp lint)
+        run: ./scripts/lint.sh "${{ matrix.plugin }}"
+      - name: Data-first gate (mock data)
+        if: success() || failure()
+        run: ./scripts/check-data.sh "${{ matrix.plugin }}"
+      - name: Data-first gate (demo-payload.json)
+        if: (success() || failure()) && hashFiles(format('{0}/demo-payload.json', matrix.plugin)) != ''
+        run: ./scripts/check-data.sh "${{ matrix.plugin }}" --payload demo-payload.json
+      - name: Planning gate (LAYOUT_PLAN.md)
+        if: success() || failure()
+        run: |
+          if [ -f "${{ matrix.plugin }}/LAYOUT_PLAN.md" ]; then
+            ./scripts/plan.sh "${{ matrix.plugin }}" --check
+          else
+            echo "::warning title=No layout plan::${{ matrix.plugin }} has no LAYOUT_PLAN.md yet. Create one with ./scripts/plan.sh ${{ matrix.plugin }}"
+          fi
+
+  screenshots:
+    name: Screenshots
+    needs: detect
+    # Renders the plugins the PR changed and reports which committed PNGs differ.
+    # It never commits: renders aren't byte-reproducible across machines (and the X
+    # clamp/font-load race flips some PNGs between runs), so an auto-committing bot
+    # churns, and loops when its own push re-triggers CI. Contributors commit
+    # screenshots with their layout change (./scripts/preview.sh).
+    if: github.event_name == 'pull_request' && needs.detect.outputs.render != '[]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Render previews
+        env:
+          PLUGINS: ${{ join(fromJSON(needs.detect.outputs.render), ' ') }}
+        run: |
+          for plugin in ${PLUGINS}; do
+            ./scripts/preview.sh "${plugin}"
+          done
+      - name: Upload previews
+        uses: actions/upload-artifact@v7
+        with:
+          name: previews
+          path: "*/previews/*.png"
+          if-no-files-found: ignore
+      - name: Report screenshot differences
+        run: |
+          changed=$(git status --porcelain -- '*/previews/*.png' | awk '{print $2}')
+          {
+            echo "## Screenshots"
+            if [ -z "${changed}" ]; then
+              echo "The committed screenshots match CI's renders."
+            else
+              echo "CI's renders differ from these committed screenshots (download the **previews** artifact to compare)."
+              echo "Small differences in X renders can be render noise (see AGENTS.md, Known flake); only re-commit"
+              echo "screenshots when your change is meant to alter how the plugin looks."
+              echo
+              printf -- '- `%s`\n' ${changed}
+            fi
+          } >> "${GITHUB_STEP_SUMMARY}"

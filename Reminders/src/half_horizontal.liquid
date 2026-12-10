@@ -1,0 +1,340 @@
+{% liquid
+case trmnl.plugin_settings.custom_fields_values.date_format
+when "2025-01-31"
+assign date_format = "%Y-%m-%d"
+when "31/01/2025"
+assign date_format = "%d/%m/%Y"
+when "01/31/2025"
+assign date_format = "%m/%d/%Y"
+when "31_jan_2025"
+assign date_format = "%d %b %Y"
+else
+assign date_format = "%b %e %Y"
+endcase
+
+case trmnl.plugin_settings.custom_fields_values.time_format
+when "12_hours"
+assign time_format = "%l:%M %p"
+when "24_hours_(no_leading_zeroes_8:45)"
+assign time_format = "%k:%M"
+when "24_hours_(leading_zeroes_08:45)"
+assign time_format = "%H:%M"
+else
+assign time_format = "%H:%M"
+endcase
+
+case trmnl.plugin_settings.custom_fields_values.show_dates_and_times
+when false, "false"
+assign show_dates_and_times = false
+else
+assign show_dates_and_times = true
+endcase
+
+case trmnl.plugin_settings.custom_fields_values.show_any_time
+when false, "false"
+assign show_any_time = false
+else
+assign show_any_time = show_dates_and_times
+endcase
+
+case trmnl.plugin_settings.custom_fields_values.show_list_names
+when false, "false"
+assign show_list_names = false
+else
+assign show_list_names = true
+endcase
+
+assign today_local_ts = trmnl.system.timestamp_utc | plus: trmnl.user.utc_offset
+assign today_date_str = today_local_ts | date: "%Y-%m-%d"
+assign today_midnight_ts = today_local_ts | modulo: 86400 | minus: today_local_ts | abs
+
+# Per-device caps. Each column is short on OG, taller on X.
+assign col_max_og = 3
+assign col_max_x = 4
+%}
+
+{% if show_dates_and_times %}
+{% unless trmnl.plugin_settings.custom_fields_values.date_day_name == false or trmnl.plugin_settings.custom_fields_values.date_day_name == "false" %}
+{% capture date_format %}{{ date_format | prepend: "%a, " }}{% endcapture %}
+{% endunless %}
+{% endif %}
+
+{% assign sorted_reminders = reminders | sort_natural: "due_date" %}
+
+{% comment %} ----- OVERDUE (capped) ----- {% endcomment %}
+{% assign overdue_count = 0 %}
+{% capture overdue_html %}
+{% for item in sorted_reminders %}
+{% if item.due_date != blank %}
+{% assign item_utc_ts = item.due_date | date: "%s" %}
+{% assign item_local_ts = item_utc_ts | plus: trmnl.user.utc_offset %}
+{% assign item_date_str = item_local_ts | date: "%Y-%m-%d" %}
+{% if item_date_str < today_date_str %}
+{% liquid
+assign item_midnight_ts = item_local_ts | modulo: 86400 | minus: item_local_ts | abs
+assign days_late = today_midnight_ts | minus: item_midnight_ts | divided_by: 86400
+%}
+{% assign overdue_count = overdue_count | plus: 1 %}
+{% if overdue_count <= col_max_x %}
+{% assign row_vis = "" %}
+{% if overdue_count > col_max_og %}{% assign row_vis = "hidden lg:block" %}{% endif %}
+{% liquid
+case item.priority
+when 9
+assign importance = "! "
+when 5
+assign importance = "!! "
+when 1
+assign importance = "!!! "
+else
+assign importance = ""
+endcase
+%}
+<div class="{{ row_vis }}">
+  <div class="item">
+    <div class="content">
+      {% assign title_len = item.title | prepend: importance | size %}
+      <span class="block title title--small lg:title--base"{% if title_len > 25 %} data-clamp="1"{% endif %}>{{ item.title | prepend: importance }}</span>
+      <div class="flex gap--small">
+        {% if show_dates_and_times %}
+        <span class="label label--small lg:label--base">{% if days_late == 1 %}Yesterday{% else %}{{ days_late }}d late{% endif %}</span>
+        {% endif %}
+        {% if show_list_names %}
+        <span class="label label--small label--underline lg:label--base 4bit:text--gray-40">{{ item.list_name }}</span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endif %}
+{% endif %}
+{% endfor %}
+{% endcapture %}
+
+{% comment %} ----- TODAY (capped) ----- {% endcomment %}
+{% assign today_count = 0 %}
+{% capture today_html %}
+{% for item in sorted_reminders %}
+{% if item.due_date != blank %}
+{% assign item_utc_ts = item.due_date | date: "%s" %}
+{% assign item_local_ts = item_utc_ts | plus: trmnl.user.utc_offset %}
+{% assign item_date_str = item_local_ts | date: "%Y-%m-%d" %}
+{% if item_date_str == today_date_str %}
+{% assign today_count = today_count | plus: 1 %}
+{% if today_count <= col_max_x %}
+{% assign row_vis = "" %}
+{% if today_count > col_max_og %}{% assign row_vis = "hidden lg:block" %}{% endif %}
+{% liquid
+case item.priority
+when 9
+assign importance = "! "
+when 5
+assign importance = "!! "
+when 1
+assign importance = "!!! "
+else
+assign importance = ""
+endcase
+%}
+<div class="{{ row_vis }}">
+  <div class="item">
+    <div class="content">
+      {% assign title_len = item.title | prepend: importance | size %}
+      <span class="block title title--small lg:title--base"{% if title_len > 25 %} data-clamp="1"{% endif %}>{{ item.title | prepend: importance }}</span>
+      <div class="flex gap--small">
+        {% if show_dates_and_times %}
+        {% assign time_mod = item_local_ts | modulo: 86400 %}
+        {% if time_mod != 0 %}
+        <span class="label label--small lg:label--base">{{ item_local_ts | date: time_format }}</span>
+        {% endif %}
+        {% endif %}
+        {% if show_list_names %}
+        <span class="label label--small label--underline lg:label--base 4bit:text--gray-40">{{ item.list_name }}</span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endif %}
+{% endif %}
+{% endfor %}
+{% for item in reminders %}
+{% if item.due_date == blank %}
+{% assign today_count = today_count | plus: 1 %}
+{% if today_count <= col_max_x %}
+{% assign row_vis = "" %}
+{% if today_count > col_max_og %}{% assign row_vis = "hidden lg:block" %}{% endif %}
+{% liquid
+case item.priority
+when 9
+assign importance = "! "
+when 5
+assign importance = "!! "
+when 1
+assign importance = "!!! "
+else
+assign importance = ""
+endcase
+%}
+<div class="{{ row_vis }}">
+  <div class="item">
+    <div class="content">
+      {% assign title_len = item.title | prepend: importance | size %}
+      <span class="block title title--small lg:title--base"{% if title_len > 25 %} data-clamp="1"{% endif %}>{{ item.title | prepend: importance }}</span>
+      <div class="flex gap--small">
+        {% if show_any_time %}
+        <span class="label label--small lg:label--base">Any time</span>
+        {% endif %}
+        {% if show_list_names %}
+        <span class="label label--small label--underline lg:label--base 4bit:text--gray-40">{{ item.list_name }}</span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endif %}
+{% endfor %}
+{% endcapture %}
+
+{% comment %} ----- UPCOMING (capped) ----- {% endcomment %}
+{% assign future_count = 0 %}
+{% capture future_html %}
+{% for item in sorted_reminders %}
+{% if item.due_date != blank %}
+{% assign item_utc_ts = item.due_date | date: "%s" %}
+{% assign item_local_ts = item_utc_ts | plus: trmnl.user.utc_offset %}
+{% assign item_date_str = item_local_ts | date: "%Y-%m-%d" %}
+{% if item_date_str > today_date_str %}
+{% assign future_count = future_count | plus: 1 %}
+{% if future_count <= col_max_x %}
+{% assign row_vis = "" %}
+{% if future_count > col_max_og %}{% assign row_vis = "hidden lg:block" %}{% endif %}
+{% liquid
+case item.priority
+when 9
+assign importance = "! "
+when 5
+assign importance = "!! "
+when 1
+assign importance = "!!! "
+else
+assign importance = ""
+endcase
+%}
+<div class="{{ row_vis }}">
+  <div class="item">
+    <div class="content">
+      {% assign title_len = item.title | prepend: importance | size %}
+      <span class="block title title--small lg:title--base"{% if title_len > 25 %} data-clamp="1"{% endif %}>{{ item.title | prepend: importance }}</span>
+      <div class="flex gap--small">
+        {% if show_dates_and_times %}
+        <span class="label label--small label--underline lg:label--base 4bit:text--gray-40">{{ item_local_ts | date: date_format }}</span>
+        {% endif %}
+        {% if show_list_names %}
+        <span class="label label--small label--underline lg:label--base 4bit:text--gray-40">{{ item.list_name }}</span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endif %}
+{% endif %}
+{% endfor %}
+{% endcapture %}
+
+{% liquid
+assign overdue_more_og = overdue_count | minus: col_max_og
+assign overdue_more_x = overdue_count | minus: col_max_x
+assign today_more_og = today_count | minus: col_max_og
+assign today_more_x = today_count | minus: col_max_x
+assign future_more_og = future_count | minus: col_max_og
+assign future_more_x = future_count | minus: col_max_x
+
+if overdue_html == blank
+assign overdue_portrait = "portrait:hidden"
+assign upcoming_portrait = ""
+else
+assign overdue_portrait = ""
+assign upcoming_portrait = "portrait:hidden"
+endif
+%}
+
+<div class="layout layout--row layout--top w--full h--full">
+  <div class="columns">
+    <div class="column {{ overdue_portrait }}">
+      <div class="bg--black p--1 rounded--small flex flex--between flex--center-y w--full">
+        <span class="title title--base lg:title--large text--white grow">Overdue</span>
+        <span class="label label--base lg:label--large text--white mr--2">{{ overdue_count }}</span>
+      </div>
+      {% if overdue_html == blank %}
+      <div class="flex flex--col gap--small">
+        <span class="title title--small lg:title--base">Perfection</span>
+        <span class="description lg:description--large 4bit:text--gray-50">No overdue reminders!</span>
+      </div>
+      {% else %}
+      {{ overdue_html }}
+      {% if overdue_more_og > 0 %}
+      <span class="label label--small 4bit:text--gray-40 lg:hidden">+{{ overdue_more_og }} more</span>
+      {% endif %}
+      {% if overdue_more_x > 0 %}
+      <span class="label label--small lg:label--base 4bit:text--gray-40 hidden lg:block">+{{ overdue_more_x }} more</span>
+      {% endif %}
+      {% endif %}
+    </div>
+    <div class="column">
+      <div class="bg--black p--1 rounded--small flex flex--between flex--center-y w--full">
+        <span class="title title--base lg:title--large text--white grow">{{ 'today' | capitalize }}</span>
+        <span class="label label--base lg:label--large text--white mr--2">{{ today_count }}</span>
+      </div>
+      {% if today_html == blank %}
+      <div class="flex flex--col gap--small">
+        <span class="title title--small lg:title--base">Time For a Coffee</span>
+        <span class="description lg:description--large 4bit:text--gray-50">No more reminders for today!</span>
+      </div>
+      {% else %}
+      {{ today_html }}
+      {% if today_more_og > 0 %}
+      <span class="label label--small 4bit:text--gray-40 lg:hidden">+{{ today_more_og }} more</span>
+      {% endif %}
+      {% if today_more_x > 0 %}
+      <span class="label label--small lg:label--base 4bit:text--gray-40 hidden lg:block">+{{ today_more_x }} more</span>
+      {% endif %}
+      {% endif %}
+    </div>
+    <div class="column {{ upcoming_portrait }}">
+      <div class="bg--black p--1 rounded--small flex flex--between flex--center-y w--full">
+        <span class="title title--base lg:title--large text--white grow">Upcoming</span>
+        <span class="label label--base lg:label--large text--white mr--2">{{ future_count }}</span>
+      </div>
+      {% if future_html == blank %}
+      <div class="flex flex--col gap--small">
+        <span class="title title--small lg:title--base">All clear</span>
+        <span class="description lg:description--large 4bit:text--gray-50">No upcoming reminders!</span>
+      </div>
+      {% else %}
+      {{ future_html }}
+      {% if future_more_og > 0 %}
+      <span class="label label--small 4bit:text--gray-40 lg:hidden">+{{ future_more_og }} more</span>
+      {% endif %}
+      {% if future_more_x > 0 %}
+      <span class="label label--small lg:label--base 4bit:text--gray-40 hidden lg:block">+{{ future_more_x }} more</span>
+      {% endif %}
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="title_bar">
+  <img class="image" src="data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20xml%3Aspace%3D'preserve'%20width%3D'814'%20height%3D'1000'%3E%3Cpath%20d%3D'M788.1%20340.9c-5.8%204.5-108.2%2062.2-108.2%20190.5%200%20148.4%20130.3%20200.9%20134.2%20202.2-.6%203.2-20.7%2071.9-68.7%20141.9-42.8%2061.6-87.5%20123.1-155.5%20123.1s-85.5-39.5-164-39.5c-76.5%200-103.7%2040.8-165.9%2040.8s-105.6-57-155.5-127C46.7%20790.7%200%20663%200%20541.8c0-194.4%20126.4-297.5%20250.8-297.5%2066.1%200%20121.2%2043.4%20162.7%2043.4%2039.5%200%20101.1-46%20176.3-46%2028.5%200%20130.9%202.6%20198.3%2099.2zm-234-181.5c31.1-36.9%2053.1-88.1%2053.1-139.3%200-7.1-.6-14.3-1.9-20.1-50.6%201.9-110.8%2033.7-147.1%2075.8-28.5%2032.4-55.1%2083.6-55.1%20135.5%200%207.8%201.3%2015.6%201.9%2018.1%203.2.6%208.4%201.3%2013.6%201.3%2045.4%200%20102.5-30.4%20135.5-71.3z'%2F%3E%3C%2Fsvg%3E">
+  <span class="title">{{ trmnl.plugin_settings.instance_name }}</span>
+  {% case trmnl.plugin_settings.custom_fields_values.right_label %}
+  {% when "attribution" %}
+  <span class="instance">by Mito Dute</span>
+  {% when "your_name" %}
+  <span class="instance">{{ trmnl.user.name }}</span>
+  {% endcase %}
+</div>

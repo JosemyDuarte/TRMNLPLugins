@@ -1,0 +1,10 @@
+watch:
+  - src
+  - .trmnlp.yml
+variables:
+  trmnl:
+    plugin_settings:
+      instance_name: "US States Visited"
+      custom_fields_values:
+        # Sample array matches the select field's multi-select value shape.
+        visited: [ca, ny, tx, ak, hi]

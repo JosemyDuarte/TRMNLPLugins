@@ -1,0 +1,28 @@
+---
+strategy: polling
+no_screen_padding: 'no'
+dark_mode: 'no'
+static_data: ''
+polling_verb: get
+framework_version: 3.4.6
+serverless_language: 
+polling_url: https://api.trakt.tv/users/{{user_id}}/stats
+polling_headers: Authorization=Bearer {{ oauth_access_token }}&&trakt-api-key={{ oauth_client_id }}
+polling_body: ''
+id: 252905
+custom_fields:
+- keyname: author_bio
+  field_type: author_bio
+  category: personal,kpi
+  github_url: https://github.com/JosemyDuarte
+  email_address: agency@dute.dev
+  name: TraktWastedTime
+  description: Find out exactly how many days of your life you've donated to the screen... Because someone had to put a number on your TV addiction.
+- keyname: user_id
+  field_type: string
+  name: Your Trakt Username
+  description: i.e. the username you authenticated
+  optional: false
+name: TraktWastedTime
+refresh_interval: 480
+description: Days of your life spent on Trakt

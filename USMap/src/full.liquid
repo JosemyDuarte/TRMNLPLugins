@@ -1,0 +1,40 @@
+{%- assign cf = trmnl.plugin_settings.custom_fields_values -%}
+{%- assign root_id = "usmap-" | append_random -%}
+{%- assign state_codes = "al,ak,az,ar,ca,co,ct,de,fl,ga,hi,id,il,in,ia,ks,ky,la,me,md,ma,mi,mn,ms,mo,mt,ne,nv,nh,nj,nm,ny,nc,nd,oh,ok,or,pa,ri,sc,sd,tn,tx,ut,vt,va,wa,wv,wi,wy" | split: "," -%}
+{%- assign visited = cf.visited | default: "" | join: "," | split: "," -%}
+{%- assign seen = "|" -%}
+{%- assign vcount = 0 -%}
+{%- for entry in visited -%}
+  {%- assign normalized_entry = entry | strip | downcase -%}
+  {%- assign code = normalized_entry | split: ":" | last | strip | remove_first: "_" -%}
+  {%- assign token = code | prepend: "|" | append: "|" -%}
+  {%- if state_codes contains code -%}
+    {%- unless seen contains token -%}
+      {%- assign seen = seen | append: code | append: "|" -%}
+      {%- assign vcount = vcount | plus: 1 -%}
+    {%- endunless -%}
+  {%- endif -%}
+{%- endfor -%}
+{%- assign pct = vcount | times: 2 -%}
+<div class="layout layout--col gap--none portrait:layout--center portrait:gap--xlarge w--full h--full">
+  <div id="{{ root_id }}" class="w--full flex flex--col flex--center-x">
+    {% if vcount == 0 %}<span class="label label--gray label--small lg:label--base 1bit:text--black">No states selected yet</span>{% endif %}
+    {% render "us_map", map_class: "h--auto portrait:w--full", visited_codes: seen %}
+  </div>
+  <div class="hidden portrait:flex w--full flex flex--row portrait:flex--row flex--center gap--small">
+    <span class="value value--large lg:value--xxlarge portrait:value--xxxlarge lg:portrait:value--giga value--tnums">{{ vcount }}</span>
+    <div class="flex flex--col gap--none">
+      <span class="label label--base lg:label--large portrait:label--large lg:portrait:label--xlarge">of 50 states visited</span>
+      {% if vcount == 0 %}
+      <span class="label label--small lg:label--base">Choose states in settings</span>
+      {% else %}
+      <span class="label label--small lg:label--base">{{ pct }}% explored</span>
+      {% endif %}
+    </div>
+  </div>
+</div>
+<div class="title_bar">
+  <img class="image image-dither" src="https://trmnl.com/rails/active_storage/blobs/proxy/eyJfcmFpbHMiOnsiZGF0YSI6MTkyNzQ3OTEsInB1ciI6ImJsb2JfaWQifX0=--6663ed773fd6109fdc3956815358274b8770a562/output-onlinepngtools.png">
+  <span class="title title--small lg:title--base">{{ trmnl.plugin_settings.instance_name | default: "US States Visited" | escape }}</span>
+  <span class="instance label label--small lg:label--base">{{ vcount }} / 50</span>
+</div>

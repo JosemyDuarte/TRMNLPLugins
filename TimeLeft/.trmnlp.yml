@@ -1,0 +1,17 @@
+# Lint rules this plugin opts out of (./scripts/lint.sh):
+# - limited_inline_styles: every inline style here is a progress-bar `.fill` width, which is the
+#   official Framework 3.4 progress markup (https://trmnl.com/framework/docs/3.4/progress) and
+#   has no class-based alternative. See KnowledgeBase/FRAMEWORK.md → Components.
+ignored_lint_rules:
+  - limited_inline_styles
+
+watch:
+  - src
+  - .trmnlp.yml
+
+variables:
+  trmnl:
+    plugin_settings:
+      instance_name: "Time Left"
+      custom_fields_values:
+        use_progress_bars: true

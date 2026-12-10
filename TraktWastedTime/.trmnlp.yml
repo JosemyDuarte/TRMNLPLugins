@@ -1,0 +1,18 @@
+# TraktWastedTime/.trmnlp.yml
+# Mock data for local preview. Run: ./scripts/preview.sh TraktWastedTime
+watch:
+  - src
+  - .trmnlp.yml
+
+variables:
+  movies:
+    watched: 534
+    minutes: 81465
+  shows:
+    watched: 87
+  episodes:
+    watched: 2847
+    minutes: 145080
+  trmnl:
+    plugin_settings:
+      instance_name: "Wasted Time"

@@ -1,0 +1,72 @@
+watch:
+  - src
+  - .trmnlp.yml
+
+# Plugin Merge: TRMNL exposes each source plugin under <keyname>_<settings id>.
+#   apple_calendar_323510  = native Calendar plugin (Data Provider: iPhone App)
+#   private_plugin_374300  = Apple Reminders webhook plugin
+# "Today" is Tue 1 Dec 2026, 08:30 in Madrid (UTC+1).
+variables:
+  trmnl:
+    user:
+      name: "Alex Example"
+      first_name: "Alex"
+      locale: "en"
+      time_zone: "Madrid"
+      time_zone_iana: "Europe/Madrid"
+      utc_offset: 3600
+    system:
+      timestamp_utc: 1796110200
+    plugin_settings:
+      instance_name: "Today"
+      strategy: "plugin_merge"
+      dark_mode: "no"
+      no_screen_padding: "no"
+      custom_fields_values: {}
+
+  apple_calendar_323510:
+    tz: "Europe/Madrid"
+    time_format: "24_hrs"
+    today_in_tz: "2026-12-01T00:00:00.000+01:00"
+    events:
+      # yesterday (must not show)
+      - { summary: "Yesterday's standup", start: "09:00", end: "09:15", all_day: false, status: "confirmed", calname: "Work", description: "", start_full: "2026-11-30T09:00:00.000+01:00", end_full: "2026-11-30T09:15:00.000+01:00", date_time: "2026-11-30T09:00:00.000+01:00" }
+      # today
+      - { summary: "Morning run", start: "07:00", end: "07:45", all_day: false, status: "confirmed", calname: "Home", description: "", start_full: "2026-12-01T07:00:00.000+01:00", end_full: "2026-12-01T07:45:00.000+01:00", date_time: "2026-12-01T07:00:00.000+01:00" }  # already ended (must not show)
+      - { summary: "Team sync", start: "09:30", end: "10:00", all_day: false, status: "confirmed", calname: "Work", description: "", start_full: "2026-12-01T09:30:00.000+01:00", end_full: "2026-12-01T10:00:00.000+01:00", date_time: "2026-12-01T09:30:00.000+01:00" }
+      - { summary: "Design review for the new onboarding flow with the product team", start: "11:00", end: "12:30", all_day: false, status: "confirmed", calname: "Work", description: "", start_full: "2026-12-01T11:00:00.000+01:00", end_full: "2026-12-01T12:30:00.000+01:00", date_time: "2026-12-01T11:00:00.000+01:00" }
+      - { summary: "Lunch with Alex", start: "14:00", end: "15:00", all_day: false, status: "confirmed", calname: "Home", description: "", start_full: "2026-12-01T14:00:00.000+01:00", end_full: "2026-12-01T15:00:00.000+01:00", date_time: "2026-12-01T14:00:00.000+01:00" }
+      - { summary: "Pediatrician", start: "17:15", end: "18:00", all_day: false, status: "confirmed", calname: "Home", description: "", start_full: "2026-12-01T17:15:00.000+01:00", end_full: "2026-12-01T18:00:00.000+01:00", date_time: "2026-12-01T17:15:00.000+01:00" }
+      - { summary: "Strength training", start: "19:30", end: "20:30", all_day: false, status: "confirmed", calname: "Home", description: "", start_full: "2026-12-01T19:30:00.000+01:00", end_full: "2026-12-01T20:30:00.000+01:00", date_time: "2026-12-01T19:30:00.000+01:00" }
+      # multi-day all-day: Mon 30 Nov - Wed 2 Dec (end is exclusive)
+      - { summary: "Conference week", start: "00:00", end: "00:00", all_day: true, status: "confirmed", calname: "Work", description: "", start_full: "2026-11-30T00:00:00.000+01:00", end_full: "2026-12-03T00:00:00.000+01:00", date_time: "2026-11-30T00:00:00.000+01:00" }
+      # tomorrow
+      - { summary: "Quarterly planning review", start: "09:50", end: "10:50", all_day: false, status: "confirmed", calname: "Home", description: "", start_full: "2026-12-02T09:50:00.000+01:00", end_full: "2026-12-02T10:50:00.000+01:00", date_time: "2026-12-02T09:50:00.000+01:00" }
+      - { summary: "Project check-in", start: "16:00", end: "16:30", all_day: false, status: "confirmed", calname: "Work", description: "", start_full: "2026-12-02T16:00:00.000+01:00", end_full: "2026-12-02T16:30:00.000+01:00", date_time: "2026-12-02T16:00:00.000+01:00" }
+      # day after
+      - { summary: "Dentist", start: "08:45", end: "09:30", all_day: false, status: "confirmed", calname: "Home", description: "", start_full: "2026-12-03T08:45:00.000+01:00", end_full: "2026-12-03T09:30:00.000+01:00", date_time: "2026-12-03T08:45:00.000+01:00" }
+      # day +3
+      - { summary: "Weekly planning", start: "10:00", end: "11:00", all_day: false, status: "confirmed", calname: "Work", description: "", start_full: "2026-12-04T10:00:00.000+01:00", end_full: "2026-12-04T11:00:00.000+01:00", date_time: "2026-12-04T10:00:00.000+01:00" }
+      - { summary: "Team holiday dinner (office)", start: "17:00", end: "20:30", all_day: false, status: "confirmed", calname: "Home", description: "", start_full: "2026-12-04T17:00:00.000+01:00", end_full: "2026-12-04T20:30:00.000+01:00", date_time: "2026-12-04T17:00:00.000+01:00" }
+      - { summary: "Retrospective", start: "12:00", end: "13:00", all_day: false, status: "confirmed", calname: "Work", description: "", start_full: "2026-12-04T12:00:00.000+01:00", end_full: "2026-12-04T13:00:00.000+01:00", date_time: "2026-12-04T12:00:00.000+01:00" }
+      # day +4 (must not show)
+      - { summary: "Trail walk", start: "09:00", end: "12:00", all_day: false, status: "confirmed", calname: "Home", description: "", start_full: "2026-12-05T09:00:00.000+01:00", end_full: "2026-12-05T12:00:00.000+01:00", date_time: "2026-12-05T09:00:00.000+01:00" }
+
+  private_plugin_374300:
+    merge_variables:
+      reminders:
+        # overdue (shown first, oldest first, with an "Nd late" pill)
+        - { title: "Renew car insurance", notes: "", due_date: "2026-11-25T09:00:00.000Z", priority: 1, list_name: "Home" }
+        - { title: "Book a restaurant", notes: "", due_date: "2026-11-29T23:00:00.000Z", priority: 0, list_name: "Home" }
+        # today, timed
+        - { title: "Call the plumber about the kitchen leak", notes: "", due_date: "2026-12-01T09:00:00.000Z", priority: 1, list_name: "Home" }
+        - { title: "Pick up dry cleaning", notes: "", due_date: "2026-12-01T17:30:00.000Z", priority: 0, list_name: "Errands" }
+        # today, no time (midnight local)
+        - { title: "Descale the coffee machine", notes: "", due_date: "2026-11-30T23:00:00.000Z", priority: 0, list_name: "Home" }
+        - { title: "Buy holiday gifts", notes: "Scarf, board game", due_date: "2026-11-30T23:00:00.000Z", priority: 5, list_name: "Home" }
+        # tomorrow (must not show)
+        - { title: "Clean the bathrooms", notes: "", due_date: "2026-12-01T23:00:00.000Z", priority: 0, list_name: "Home" }
+        - { title: "Send the signed lease back", notes: "", due_date: "2026-12-02T14:00:00.000Z", priority: 0, list_name: "Personal" }
+        # no date
+        - { title: "Book flights for January", notes: "", priority: 0, list_name: "Personal" }
+        - { title: "Hang the hallway mirror (?)", notes: "", priority: 0, list_name: "Home" }

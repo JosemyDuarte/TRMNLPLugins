@@ -1,0 +1,61 @@
+{%- capture t_ev -%}{% render "day_events", events: cal_events, now: now_utc, day: day0, style: "side" %}{%- endcapture -%}
+{%- capture t_rem -%}{% render "reminder_items", reminders: rem_items, day: day0, tz_offset: tz_offset, style: "side" %}{%- endcapture -%}
+{%- capture d1_ev -%}{% render "day_events", events: cal_events, now: now_utc, day: day1, style: "column", lines: 1 %}{%- endcapture -%}
+{%- capture d1_rem -%}{% render "reminder_items", reminders: rem_items, day: day1, tz_offset: tz_offset, style: "row", exact: true %}{%- endcapture -%}
+{%- capture d2_ev -%}{% render "day_events", events: cal_events, now: now_utc, day: day2, style: "column", lines: 1 %}{%- endcapture -%}
+{%- capture d2_rem -%}{% render "reminder_items", reminders: rem_items, day: day2, tz_offset: tz_offset, style: "row", exact: true %}{%- endcapture -%}
+{%- liquid
+  assign today_html = t_ev | append: t_rem | strip
+  assign d1_html = d1_ev | append: d1_rem | strip
+  assign d2_html = d2_ev | append: d2_rem | strip
+  assign today_num = day0 | date: "%-d"
+-%}
+
+<div class="layout layout--row layout--stretch-y gap--small">
+    {%- comment -%} Today: events + reminders (overdue, due today or undated) {%- endcomment -%}
+    <div class="stretch-x flex flex--col flex--stretch-x gap--xsmall h--full h--min-[0px]">
+      <div class="flex flex--row flex--between flex--bottom">
+        <span class="label label--small lg:label--base font--bold label--filled">{{ day0 | l_date: "%a", locale | upcase }}</span>
+        {% render "dot_number", number: today_num, h: 22, lg_h: 30 %}
+      </div>
+      <div class="divider"></div>
+      {%- if today_html == blank %}
+      {% render "empty_today", size: 36, lg_size: 56 %}
+      {%- else %}
+      <div class="stretch-y h--min-[0px] flex flex--col flex--stretch-x"><div class="flex flex--col flex--stretch-x gap--xsmall" data-overflow="true" data-overflow-counter="true">{{ today_html }}</div></div>
+      {%- endif %}
+    </div>
+
+    {%- comment -%} Tomorrow and the day after {%- endcomment -%}
+    {%- for n in (1..2) %}
+    {%- liquid
+      case n
+      when 1
+        assign col_html = d1_html
+        assign col_day = day1
+      else
+        assign col_html = d2_html
+        assign col_day = day2
+      endcase
+      assign col_num = col_day | date: "%-d"
+    -%}
+    <div class="divider divider--v"></div>
+      <div class="stretch-x flex flex--col flex--stretch-x gap--xsmall h--full h--min-[0px]">
+        <div class="flex flex--row flex--between flex--bottom">
+          <span class="label label--small lg:label--base font--bold">{{ col_day | l_date: "%a", locale | upcase }}</span>
+          {% render "dot_number", number: col_num, h: 22, lg_h: 30 %}
+        </div>
+        <div class="divider"></div>
+        {%- if col_html == blank %}
+        {% render "empty_day", size: 26, lg_size: 40 %}
+        {%- else %}
+        <div class="stretch-y h--min-[0px] flex flex--col flex--stretch-x"><div class="flex flex--col flex--stretch-x gap--xsmall" data-overflow="true" data-overflow-counter="true">{{ col_html }}</div></div>
+        {%- endif %}
+      </div>
+    {%- endfor %}
+</div>
+<div class="title_bar">
+  <img class="image" src="{{ icon_src }}">
+  <span class="title">{{ trmnl.plugin_settings.instance_name }}</span>
+  <span class="instance">{{ day0 | l_date: "%A, %-d %B", locale }}</span>
+</div>

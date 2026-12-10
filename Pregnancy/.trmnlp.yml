@@ -1,0 +1,35 @@
+---
+# trmnlp configuration for local preview/rendering.
+# Used by scripts/preview.sh (mounts the plugin root as /plugin; trmnlp reads src/ natively).
+# Docs: https://github.com/usetrmnl/trmnlp
+
+watch:
+  - src
+  - .trmnlp.yml
+
+# `live_render: true` re-fetches the polling URL on each render. We keep it off
+# and rely on the static `variables` below so previews work fully offline.
+live_render: false
+
+# Sample data injected into the Liquid templates.
+# The polling JSON fields are merged at the top level (e.g. {{ current_week }}),
+# matching the recipe endpoint response.
+variables:
+  date: "2026-05-20"
+  edd: "2026-06-15"
+  progress_percentage: 93
+  current_week: 39
+  current_day_of_week: 3
+  trimester: 3
+  days_remaining: 26
+  baby_size: "Miniature Watermelon"
+  baby_weight: "N/A"
+  baby_length: "N/A"
+  fact: "Your baby might be sporting a full head of hair by now."
+
+  trmnl:
+    plugin_settings:
+      instance_name: "Pregnancy Tracker"
+      custom_fields_values:
+        expected_delivery_date: "2026-06-15"
+        baby_name: "Baby"

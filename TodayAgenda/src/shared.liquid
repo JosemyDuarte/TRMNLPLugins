@@ -1,0 +1,291 @@
+{%- comment -%}
+Plugin Merge sources (TRMNL names each node <keyname>_<settings id>; the markup must
+reference them or TRMNL does not load them):
+  apple_calendar_323510  native Calendar plugin fed by TRMNL Companion (iPhone App)
+  private_plugin_374300  Apple Reminders webhook plugin fed by TRMNL Companion
+{%- endcomment -%}
+{%- liquid
+  assign cal_events = apple_calendar_323510.events
+  assign rem_items = private_plugin_374300.merge_variables.reminders
+  assign tz_offset = trmnl.user.utc_offset | default: 0 | plus: 0
+  assign locale = trmnl.user.locale | default: "en"
+  assign now_utc = trmnl.system.timestamp_utc | plus: 0
+  assign now_local = now_utc | plus: tz_offset
+  assign day0 = now_local | date: "%Y-%m-%d"
+  assign day1 = now_local | plus: 86400 | date: "%Y-%m-%d"
+  assign day2 = now_local | plus: 172800 | date: "%Y-%m-%d"
+  assign day3 = now_local | plus: 259200 | date: "%Y-%m-%d"
+  assign upcoming_days = day1 | append: "," | append: day2 | append: "," | append: day3 | split: ","
+-%}
+
+{%- comment -%}
+Dot-matrix number (5x7 glyphs) drawn as SVG, like the numerals of the native calendar.
+Lit dots are full size; unlit dots are tiny, so the grid shows faintly.
+Params: number (string of digits), h and lg_h (heights in px on OG and on TRMNL X).
+{%- endcomment -%}
+{% template dot_number %}
+{%- liquid
+  assign glyphs = "01110100011001110101110011000101110,00100011000010000100001000010001110,01110100010000100010001000100011111,11111000100010000010000011000101110,00010001100101010010111110001000010,11111100001111000001000011000101110,00110010001000011110100011000101110,11111000010001000100010000100001000,01110100011000101110100011000101110,01110100011000101111000010001001100" | split: ","
+  assign digits = number | append: "" | split: ""
+  assign n = digits | size
+  assign vb_w = n | times: 6 | minus: 1 | times: 1.25
+  assign w = h | times: vb_w | divided_by: 7 | round
+  assign lg_w = lg_h | times: vb_w | divided_by: 7 | round
+-%}
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {{ vb_w }} 7" class="h--[{{ h }}px] w--[{{ w }}px] lg:h--[{{ lg_h }}px] lg:w--[{{ lg_w }}px] shrink-0" fill="currentColor">
+{%- for d in digits -%}
+{%- assign gi = d | plus: 0 -%}
+{%- assign g = glyphs[gi] -%}
+{%- assign x0 = forloop.index0 | times: 6 -%}
+{%- for row in (0..6) -%}
+{%- for col in (0..4) -%}
+{%- assign idx = row | times: 5 | plus: col -%}
+{%- assign bit = g | slice: idx, 1 -%}
+<circle cx="{{ x0 | plus: col | times: 1.25 | plus: 0.5 }}" cy="{{ row }}.5" r="{% if bit == '1' %}0.42{% else %}0.11{% endif %}"/>
+{%- endfor -%}
+{%- endfor -%}
+{%- endfor -%}
+</svg>
+{% endtemplate %}
+
+{%- comment -%}
+Events on one day (day = "YYYY-MM-DD"): all-day first, then timed by start.
+An event shows on every day it covers; an end at 00:00 is exclusive.
+style: "column" = gray time chip above the title (day columns)
+       "side"   = underlined time above a small title (Today sidebar)
+       "row"    = chip and title on one line (small views)
+lines: title lines for "column" (default 2).
+now: current UTC timestamp; timed events that already ended are hidden.
+{%- endcomment -%}
+{% template day_events %}
+{%- assign sorted = events | sort_natural: "start_full" -%}
+{%- for pass in (1..2) -%}
+{%- for ev in sorted -%}
+{%- liquid
+  if ev.status == "cancelled" or ev.start_full == blank
+    continue
+  endif
+  assign all_day = false
+  if ev.all_day == true or ev.all_day == "true"
+    assign all_day = true
+  endif
+  if pass == 1 and all_day == false
+    continue
+  endif
+  if pass == 2 and all_day
+    continue
+  endif
+  assign s_day = ev.start_full | date: "%Y-%m-%d"
+  assign e_day = s_day
+  if ev.end_full != blank
+    assign e_day = ev.end_full | date: "%Y-%m-%d"
+  endif
+  assign show = false
+  assign continued = false
+  assign ended = false
+  if now != blank
+    assign end_ts = ev.end_full | default: ev.start_full | date: "%s" | plus: 0
+    if all_day == false and end_ts < now
+      assign ended = true
+    endif
+  endif
+  if s_day == day
+    assign show = true
+  elsif s_day < day and e_day > day
+    assign show = true
+    assign continued = true
+  elsif s_day < day and e_day == day
+    unless ev.end_full contains "T00:00:00"
+      assign show = true
+      assign continued = true
+    endunless
+  endif
+  if show == false or ended
+    continue
+  endif
+  if all_day
+    assign when = "All day"
+  elsif continued
+    assign when = "to " | append: ev.end
+  else
+    assign when = ev.start
+  endif
+-%}
+{%- capture clock -%}{% unless all_day %}<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" class="h--[9px] w--[9px] lg:h--[12px] lg:w--[12px] shrink-0" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="8" r="6.4"/><path d="M8 4.6V8.3h2.8" stroke-linecap="round"/></svg>{% endunless %}{%- endcapture -%}
+{%- if style == "side" -%}
+<div class="item"><div class="content">
+<div class="flex flex--col flex--stretch-x gap--xsmall">
+  <div class="flex flex--row flex--left"><span class="label label--small lg:label--base label--underline font--bold text--black flex flex--row flex--center-y gap--xsmall">{{ clock }}{{ when }}</span></div>
+  <span class="description lg:description--large font--regular" data-clamp="1">{{ ev.summary | strip }}</span>
+</div>
+</div></div>
+{%- elsif style == "row" -%}
+<div class="item"><div class="content">
+<div class="flex flex--row flex--left flex--center-y gap--small">
+  <span class="label label--small lg:label--base rounded bg--gray-70 1bit:bg--white 1bit:label--outline px--1.5 lg:px--2 py--0.5 flex flex--row flex--center-y gap--xsmall shrink-0">{{ clock }}{{ when }}</span>
+  <span class="title title--small font--regular" data-clamp="1">{{ ev.summary | strip }}</span>
+</div>
+</div></div>
+{%- else -%}
+<div class="item"><div class="content">
+<div class="flex flex--col flex--stretch-x gap--xsmall">
+  <div class="flex flex--row flex--left"><span class="label label--small lg:label--base rounded bg--gray-70 1bit:bg--white 1bit:label--outline px--1.5 lg:px--2 py--0.5 flex flex--row flex--center-y gap--xsmall">{{ clock }}{{ when }}</span></div>
+  <span class="title title--small lg:title--base font--regular" data-clamp="{{ lines | default: 2 }}">{{ ev.summary | strip }}</span>
+</div>
+</div></div>
+{%- endif -%}
+{%- endfor -%}
+{%- endfor -%}
+{% endtemplate %}
+
+{%- comment -%}
+Reminders to do: overdue ones first (oldest first, with an "Nd late" pill), then those due
+today (by the user's local date, in time order), then undated ones. Future ones are left out.
+exact: true = only the reminders due on `day` itself (no overdue, no undated), for later days.
+style: "column" = checkbox + title, time chip and list name below; "row" = one line;
+       "side" = small one-line title with the time on the right (Today sidebar).
+{%- endcomment -%}
+{% template reminder_items %}
+{%- assign sorted = reminders | sort_natural: "due_date" -%}
+{%- assign day_ts = day | date: "%s" | plus: 0 -%}
+{%- for pass in (1..3) -%}
+{%- for r in sorted -%}
+{%- liquid
+  assign time_text = ""
+  assign late = false
+  if r.due_date == blank
+    if pass != 3 or exact
+      continue
+    endif
+  else
+    if pass == 3
+      continue
+    endif
+    assign r_local = r.due_date | date: "%s" | plus: tz_offset
+    assign r_day = r_local | date: "%Y-%m-%d"
+    if r_day > day
+      continue
+    elsif exact and r_day != day
+      continue
+    elsif r_day < day
+      if pass != 1
+        continue
+      endif
+      assign late = true
+      assign r_day_ts = r_day | date: "%s" | plus: 0
+      assign days_late = day_ts | minus: r_day_ts | divided_by: 86400
+      assign time_text = days_late | append: "d late"
+    else
+      if pass != 2
+        continue
+      endif
+      assign r_mod = r_local | modulo: 86400
+      if r_mod != 0
+        assign time_text = r_local | date: "%H:%M"
+      endif
+    endif
+  endif
+  if late
+    assign chip = "label--filled"
+    assign side_chip = "label--filled rounded px--1.5 lg:px--2"
+  else
+    assign chip = "bg--gray-70 1bit:bg--white 1bit:label--outline"
+    assign side_chip = "text--black"
+  endif
+  case r.priority
+  when 1
+    assign bang = "!!! "
+  when 5
+    assign bang = "!! "
+  when 9
+    assign bang = "! "
+  else
+    assign bang = ""
+  endcase
+-%}
+{%- capture box -%}<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" class="h--[12px] w--[12px] lg:h--[16px] lg:w--[16px] shrink-0" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="6.6"/></svg>{%- endcapture -%}
+{%- if style == "row" -%}
+<div class="item"><div class="content">
+<div class="flex flex--row flex--left flex--center-y gap--small">
+  {{ box }}
+  {%- if time_text != "" %}<span class="label label--small lg:label--base rounded {{ chip }} px--1.5 lg:px--2 py--0.5 shrink-0">{{ time_text }}</span>{% endif %}
+  <span class="title title--small font--regular" data-clamp="1">{{ r.title | strip | prepend: bang }}</span>
+</div>
+</div></div>
+{%- elsif style == "side" -%}
+<div class="item"><div class="content">
+<div class="flex flex--row flex--left flex--center-y gap--small">
+  {{ box }}
+  <span class="description lg:description--large font--regular grow" data-clamp="1">{{ r.title | strip | prepend: bang }}</span>
+  {%- if time_text != "" %}<span class="label label--small lg:label--base font--bold {{ side_chip }} shrink-0">{{ time_text }}</span>{% endif %}
+</div>
+</div></div>
+{%- else -%}
+<div class="item"><div class="content">
+<div class="flex flex--row flex--left flex--top gap--small">
+  {{ box }}
+  <div class="flex flex--col flex--stretch-x gap--xsmall grow">
+    <span class="title title--small lg:title--base font--regular" data-clamp="2">{{ r.title | strip | prepend: bang }}</span>
+    {%- if time_text != "" or r.list_name != blank %}
+    <div class="flex flex--row flex--left flex--center-y gap--small">
+      {%- if time_text != "" %}<span class="label label--small lg:label--base rounded {{ chip }} px--1.5 lg:px--2 py--0.5">{{ time_text }}</span>{% endif %}
+      {%- if r.list_name != blank %}<span class="description">{{ r.list_name }}</span>{% endif %}
+    </div>
+    {%- endif %}
+  </div>
+</div>
+</div></div>
+{%- endif -%}
+{%- endfor -%}
+{%- endfor -%}
+{% endtemplate %}
+
+{%- comment -%}
+Empty state for today: calendar icon above a short message, centered in the free space.
+Params: size (icon px on OG), lg_size (icon px on TRMNL X).
+{%- endcomment -%}
+{% template empty_today %}
+<div class="flex flex--col flex--center gap--small grow w--full">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="h--[{{ size }}px] w--[{{ size }}px] lg:h--[{{ lg_size }}px] lg:w--[{{ lg_size }}px] shrink-0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M9.5 15l2 2 3.5-4"/></svg>
+  <span class="description lg:description--large text--center">Nothing else for today</span>
+</div>
+{% endtemplate %}
+
+{%- comment -%}
+Empty state for a later day: a smaller sun icon, "Free" and "Nothing planned", centered a bit
+above the middle. Params: size (icon px on OG), lg_size (icon px on TRMNL X).
+{%- endcomment -%}
+{% template empty_day %}
+<div class="flex flex--col flex--center gap--xsmall grow w--full pb--8">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="h--[{{ size }}px] w--[{{ size }}px] lg:h--[{{ lg_size }}px] lg:w--[{{ lg_size }}px] shrink-0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>
+  <span class="title title--small lg:title--base font--bold text--center">Free</span>
+  <span class="description lg:description--large text--center">Nothing planned</span>
+</div>
+{% endtemplate %}
+
+{%- comment -%}
+Mini month calendar (Monday first) with today filled. Params: day ("YYYY-MM-DD").
+{%- endcomment -%}
+{% template mini_month %}
+{%- liquid
+  assign month_first = day | slice: 0, 8 | append: "01"
+  assign first_ts = month_first | date: "%s" | plus: 0
+  assign lead = first_ts | date: "%u" | plus: 0 | minus: 1
+  assign next_first = first_ts | plus: 2764800 | date: "%Y-%m-01"
+  assign days_in_month = next_first | date: "%s" | minus: 86400 | date: "%-d" | plus: 0
+  assign today_n = day | slice: 8, 2 | plus: 0
+  assign heads = "M,T,W,T,F,S,S" | split: ","
+-%}
+<div class="grid grid--cols-7 gap--none">
+  {%- for h in heads %}<span class="flex flex--row"><span class="label label--small font--bold">{{ h }}</span></span>{% endfor %}
+  {%- if lead > 0 %}{% for i in (1..lead) %}<span></span>{% endfor %}{% endif %}
+  {%- for n in (1..days_in_month) %}
+  {%- if n == today_n %}<span class="flex flex--row"><span class="label label--small label--filled rounded">{{ n }}</span></span>{% else %}<span class="flex flex--row"><span class="label label--small">{{ n }}</span></span>{% endif %}
+  {%- endfor %}
+</div>
+{% endtemplate %}
+
+{%- capture icon_svg -%}
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M7 2h2v2h6V2h2v2h3a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3V2zm12 8H5v9h14v-9zM7 12h4v4H7v-4z"/></svg>
+{%- endcapture -%}
+{%- assign icon_src = icon_svg | base64_encode | prepend: "data:image/svg+xml;base64," -%}

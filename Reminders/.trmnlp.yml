@@ -1,0 +1,205 @@
+watch:
+  - src
+  - .trmnlp.yml
+
+variables:
+  trmnl:
+    user:
+      id: 1
+      name: "Alex Example"
+      first_name: "Alex"
+      last_name: "Example"
+      locale: "en"
+      time_zone: "Madrid"
+      time_zone_iana: "Europe/Madrid"
+      utc_offset: 7200
+    device:
+      friendly_id: "ABC123"
+      percent_charged: 88.0
+      wifi_strength: 40
+      height: 1404
+      width: 1872
+    system:
+      timestamp_utc: 1781374436
+    plugin_settings:
+      instance_name: "Apple Reminders"
+      strategy: "webhook"
+      dark_mode: "no"
+      no_screen_padding: "no"
+      custom_fields_values:
+        note_lines: "2"
+        show_notes: true
+        group_upcoming_by_day: true
+        date_format: "31_jan_2025"
+        right_label: "your_name"
+        time_format: "24_hours_(no_leading_zeroes_8:45)"
+        title_lines: "1"
+        date_day_name: true
+        show_list_names: true
+        show_dates_and_times: true
+        show_any_time: true
+
+  reminders:
+    # --- Overdue (before June 13 2026 local, UTC+2) ---
+    - title: "Renew car insurance"
+      notes: "Compare prices on a comparison site before renewing"
+      due_date: "2026-06-05T10:00:00.000Z"
+      priority: 1
+      list_name: "Personal"
+      reminder_identifier: "00000000-0000-0000-0000-000000000001"
+    - title: "Return library book"
+      notes: ""
+      due_date: "2026-06-10T08:00:00.000Z"
+      priority: 5
+      list_name: "Personal"
+      reminder_identifier: "00000000-0000-0000-0000-000000000002"
+    - title: "Pay the gym fee"
+      notes: ""
+      due_date: "2026-06-12T10:00:00.000Z"
+      priority: 0
+      list_name: "Finance"
+      reminder_identifier: "00000000-0000-0000-0000-000000000003"
+    - title: "File the tax return"
+      notes: "Check the drafts before confirming"
+      due_date: "2026-06-01T10:00:00.000Z"
+      priority: 1
+      list_name: "Finance"
+      reminder_identifier: "00000000-0000-0000-0000-000000000004"
+    - title: "Pay the electricity bill"
+      notes: ""
+      due_date: "2026-06-08T09:00:00.000Z"
+      priority: 5
+      list_name: "Finance"
+      reminder_identifier: "00000000-0000-0000-0000-000000000005"
+    - title: "Send the school form"
+      notes: ""
+      due_date: "2026-06-09T08:00:00.000Z"
+      priority: 0
+      list_name: "Personal"
+      reminder_identifier: "00000000-0000-0000-0000-000000000006"
+    - title: "Review active subscriptions"
+      notes: "Cancel the unused ones"
+      due_date: "2026-06-11T12:00:00.000Z"
+      priority: 9
+      list_name: "Finance"
+      reminder_identifier: "00000000-0000-0000-0000-000000000007"
+    # --- Today (June 13 2026 local) ---
+    - title: "Morning stand-up"
+      notes: ""
+      due_date: "2026-06-14T07:00:00.000Z"
+      priority: 0
+      list_name: "Work"
+      reminder_identifier: "00000000-0000-0000-0000-000000000008"
+    # Regression: a short note ("Measure") next to a long title used to be cut to "Me..." because
+    # the clamp engine measured the inline span against its own text width (see `block` on clamped spans).
+    - title: "Hallway bench, find a longer one to sit on"
+      notes: "Measure"
+      due_date: "2026-06-13T05:00:00.000Z"
+      priority: 0
+      list_name: "Home"
+      reminder_identifier: "00000000-0000-0000-0000-000000000009"
+    - title: "Call the doctor for an appointment"
+      notes: ""
+      due_date: "2026-06-13T08:00:00.000Z"
+      priority: 5
+      list_name: "Health"
+      reminder_identifier: "00000000-0000-0000-0000-000000000010"
+    - title: "Find flights for the summer holiday"
+      notes: ""
+      priority: 1
+      list_name: "Home"
+      reminder_identifier: "00000000-0000-0000-0000-000000000011"
+    - title: "Wall panel behind the desk (to stop the chair scuffing it)"
+      notes: ""
+      priority: 0
+      list_name: "Home"
+      reminder_identifier: "00000000-0000-0000-0000-000000000012"
+    - title: "Buy sunscreen for the trip"
+      notes: ""
+      due_date: "2026-06-13T10:00:00.000Z"
+      priority: 9
+      list_name: "Personal"
+      reminder_identifier: "00000000-0000-0000-0000-000000000013"
+    - title: "Prepare the work presentation"
+      notes: "Include the Q2 metrics"
+      due_date: "2026-06-13T14:00:00.000Z"
+      priority: 1
+      list_name: "Work"
+      reminder_identifier: "00000000-0000-0000-0000-000000000014"
+    - title: "Sort out the winter wardrobe"
+      notes: ""
+      priority: 0
+      list_name: "Home"
+      reminder_identifier: "00000000-0000-0000-0000-000000000015"
+    - title: "Book concert tickets"
+      notes: ""
+      priority: 5
+      list_name: "Leisure"
+      reminder_identifier: "00000000-0000-0000-0000-000000000016"
+    # --- Upcoming ---
+    - title: "Annual car inspection"
+      notes: "Bring the insurance papers"
+      due_date: "2026-06-15T16:00:00.000Z"
+      priority: 9
+      list_name: "Personal"
+      reminder_identifier: "00000000-0000-0000-0000-000000000017"
+    - title: "Buy a birthday present for Sam"
+      notes: ""
+      due_date: "2026-06-20T10:00:00.000Z"
+      priority: 1
+      list_name: "Personal"
+      reminder_identifier: "00000000-0000-0000-0000-000000000018"
+    - title: "Clean the coffee machine"
+      notes: ""
+      due_date: "2026-07-04T22:00:00.000Z"
+      priority: 0
+      list_name: "Home"
+      reminder_identifier: "00000000-0000-0000-0000-000000000019"
+    - title: "Renew passport"
+      notes: "Book an appointment first"
+      due_date: "2026-06-25T09:00:00.000Z"
+      priority: 1
+      list_name: "Personal"
+      reminder_identifier: "00000000-0000-0000-0000-000000000020"
+    - title: "Dentist check-up"
+      notes: ""
+      due_date: "2026-07-10T11:00:00.000Z"
+      priority: 5
+      list_name: "Health"
+      reminder_identifier: "00000000-0000-0000-0000-000000000021"
+    - title: "Pay the residents' fee"
+      notes: ""
+      due_date: "2026-06-30T10:00:00.000Z"
+      priority: 0
+      list_name: "Finance"
+      reminder_identifier: "00000000-0000-0000-0000-000000000022"
+    - title: "Pay the residents' fee 2"
+      notes: ""
+      due_date: "2026-07-30T10:00:00.000Z"
+      priority: 0
+      list_name: "Finance"
+      reminder_identifier: "00000000-0000-0000-0000-000000000023"
+    - title: "Pay the residents' fee 3"
+      notes: ""
+      due_date: "2026-08-30T10:00:00.000Z"
+      priority: 0
+      list_name: "Finance"
+      reminder_identifier: "00000000-0000-0000-0000-000000000024"
+    - title: "Pay the residents' fee 4"
+      notes: ""
+      due_date: "2026-09-30T10:00:00.000Z"
+      priority: 0
+      list_name: "Finance"
+      reminder_identifier: "00000000-0000-0000-0000-000000000025"
+    - title: "Pay the residents' fee 5"
+      notes: ""
+      due_date: "2026-10-30T10:00:00.000Z"
+      priority: 0
+      list_name: "Finance"
+      reminder_identifier: "00000000-0000-0000-0000-000000000026"
+    - title: "Dentist check-up 2"
+      notes: ""
+      due_date: "2027-07-10T11:00:00.000Z"
+      priority: 5
+      list_name: "Health"
+      reminder_identifier: "00000000-0000-0000-0000-000000000027"

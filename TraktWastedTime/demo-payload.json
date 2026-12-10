@@ -1,0 +1,8 @@
+{
+  "movies":   { "plays": 552, "watched": 534, "minutes": 81465, "collected": 89, "ratings": 256, "comments": 1 },
+  "shows":    { "watched": 534, "collected": 89, "ratings": 256, "comments": 1 },
+  "seasons":  { "ratings": 6, "comments": 1 },
+  "episodes": { "plays": 552, "watched": 534, "minutes": 81465, "collected": 89, "ratings": 256, "comments": 1 },
+  "network":  { "friends": 1, "followers": 1, "following": 1 },
+  "ratings":  { "total": 389, "distribution": { "1": 18, "2": 19, "3": 24, "4": 28, "5": 28, "6": 40, "7": 60, "8": 63, "9": 56, "10": 53 } }
+}

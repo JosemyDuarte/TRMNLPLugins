@@ -1,0 +1,13 @@
+# WorldMap/.trmnlp.yml
+# Mock data for local preview. Run: ./scripts/preview.sh WorldMap
+watch:
+  - src
+  - .trmnlp.yml
+variables:
+  trmnl:
+    plugin_settings:
+      instance_name: "Countries Visited"
+      icon_url: "https://usetrmnl.com/images/plugins/trmnl--render.svg"
+      custom_fields_values:
+        visited: "us:red,ca,br:green,fr:blue,de,gb,it,ru,cn:orange,in,jp:violet,au,za,eg,ng,ar,mx,se,no,pt,gr,th,nz"
+        total_countries: "195"

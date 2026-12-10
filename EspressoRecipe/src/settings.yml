@@ -1,0 +1,89 @@
+---
+strategy: static
+no_screen_padding: 'no'
+dark_mode: 'no'
+static_data: ''
+polling_verb: get
+framework_version: 3.4.6
+serverless_language:
+refresh_interval_floor:
+polling_url: ''
+polling_headers:
+polling_body:
+id: 252053
+oauth_enabled: 'false'
+oauth_pkce_enabled: 'no'
+oauth_authorize_url: ''
+oauth_token_url: ''
+oauth_scopes: ''
+oauth_scope_separator: ''
+oauth_refresh_url: ''
+oauth_auth_params: ''
+oauth_token_site: ''
+oauth_token_request_auth_method: ''
+oauth_body_format: ''
+oauth_token_response_metadata: ''
+oauth_authorization_method: ''
+oauth_refresh_params: ''
+oauth_token_field_name: ''
+oauth_expiry_field_name: ''
+oauth_expiry_strategy: ''
+oauth_fixed_expiry_ms: ''
+custom_fields:
+- keyname: author_bio
+  field_type: author_bio
+  name: Coffee Recipe
+  description: Your ultimate home barista dashboard, displaying current bean stats and the perfect brew recipe at a glance.
+  category: life,personal
+  github_url: https://github.com/JosemyDuarte
+  email_address: agency@dute.dev
+- keyname: bean_name
+  field_type: string
+  name: Bean name
+  description: Coffee name or label.
+  optional: false
+  default: Ethiopia Guji Hambela
+- keyname: origin
+  field_type: string
+  name: Origin
+  description: Bean origin or region.
+  optional: false
+  default: Ethiopia
+- keyname: roast_date
+  field_type: date
+  name: Roast date
+  description: Date roasted.
+  optional: false
+- keyname: dose_g
+  field_type: number
+  name: Dose (g)
+  description: Ground coffee in grams.
+  optional: false
+  default: 18
+- keyname: yield_g
+  field_type: number
+  name: Yield (g)
+  description: Espresso output in grams.
+  optional: false
+  default: 36
+- keyname: time_s
+  field_type: number
+  name: Shot time (s)
+  description: Target extraction time in seconds.
+  optional: false
+  default: 28
+- keyname: grind_setting
+  field_type: string
+  name: Grind setting
+  description: Grinder setting (numeric or text).
+  optional: false
+  default: '14'
+- keyname: notes
+  field_type: text
+  name: Notes
+  description: Optional tasting notes or reminders.
+  optional: true
+  default: Floral, peach, caramel
+name: Coffee Recipe
+description: Home barista bean and recipe card
+refresh_interval: 1440

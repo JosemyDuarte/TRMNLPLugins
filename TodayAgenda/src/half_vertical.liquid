@@ -1,0 +1,42 @@
+{%- capture today_html -%}{% render "day_events", events: cal_events, now: now_utc, day: day0, style: "side" %}{%- endcapture -%}
+{%- capture rem_html -%}{% render "reminder_items", reminders: rem_items, day: day0, tz_offset: tz_offset, style: "row" %}{%- endcapture -%}
+{%- liquid
+  assign today_html = today_html | strip
+  assign rem_html = rem_html | strip
+  assign today_num = day0 | date: "%-d"
+  assign rem_count = rem_html | split: "<svg" | size | minus: 1 | at_least: 0
+-%}
+
+<div class="layout layout--col gap--small">
+  {%- comment -%} Today header: weekday + month beside the big dotted day number {%- endcomment -%}
+  <div class="flex flex--row flex--between flex--center-y outline px--2.5 py--1.5 w--full">
+    <div class="flex flex--col flex--stretch-x">
+      <span class="label label--small lg:label--base">{{ day0 | l_date: "%b, %Y", locale | upcase }}</span>
+      <span class="title title--small lg:title--base font--regular">{{ day0 | l_date: "%A", locale | upcase }}</span>
+    </div>
+    {% render "dot_number", number: today_num, h: 34, lg_h: 48 %}
+  </div>
+
+  <div class="stretch-y h--min-[0px] w--full flex flex--col flex--stretch-x"><div class="flex flex--col flex--stretch-x gap--xsmall" data-overflow="true" data-overflow-counter="true">
+    {%- if today_html == blank %}
+    <span class="description lg:description--large">No events today</span>
+    {%- else %}{{ today_html }}{% endif %}
+  </div></div>
+
+  <div class="flex flex--col flex--stretch-x gap--xsmall stretch-y h--min-[0px] w--full">
+    <div class="flex flex--row flex--between flex--bottom">
+      <span class="label label--small lg:label--base font--bold">TO DO</span>
+      {% render "dot_number", number: rem_count, h: 18, lg_h: 26 %}
+    </div>
+    <div class="divider"></div>
+    {%- if rem_html == blank %}
+    <span class="description lg:description--large">Nothing due today</span>
+    {%- else %}
+    <div class="stretch-y h--min-[0px] flex flex--col flex--stretch-x"><div class="flex flex--col flex--stretch-x gap--xsmall" data-overflow="true" data-overflow-counter="true">{{ rem_html }}</div></div>
+    {%- endif %}
+  </div>
+</div>
+<div class="title_bar">
+  <img class="image" src="{{ icon_src }}">
+  <span class="title">{{ trmnl.plugin_settings.instance_name }}</span>
+</div>

@@ -1,0 +1,50 @@
+{% assign cf = trmnl.plugin_settings.custom_fields_values %}
+<section class="layout layout--col gap--space-between h--full w--full">
+  <div class="grid grid--cols-3">
+    <div class="col flex flex--col flex--center">
+      <span class="value value--tnums value--base lg:value--large" data-value-fit="true">{{ cf.dose_g | default: "--" }}g → {{ cf.yield_g | default: "--" }}g</span>
+      <span class="labe label--base lg:label--large 4bit:text--gray-50">Recipe ratio</span>
+    </div>
+    <div class="col flex flex--col flex--center">
+      <span class="value value--tnums value--base lg:value--large">{{ cf.time_s | default: "--" }}s</span>
+      <span class="labe label--base lg:label--large 4bit:text--gray-50">Extraction</span>
+    </div>
+    <div class="col flex flex--col flex--center">
+      <span class="value value--tnums value--base lg:value--large">{{ cf.grind_setting | default: "--" }}</span>
+      <span class="labe label--base lg:label--large 4bit:text--gray-50">Grind</span>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="grid grid--cols-2">
+    <div class="item">
+      <div class="content">
+        <span class="value value--tnums value--small">{{ cf.roast_date | default: "-" }}</span>
+        <span class="labe label--base lg:label--large 4bit:text--gray-50">Roast date</span>
+      </div>
+    </div>
+    <div class="item">
+      <div class="content">
+        <span class="value value--tnums value--small">{{ cf.origin | default: "Origin" }}</span>
+        <span class="labe label--base lg:label--large 4bit:text--gray-50">Origin</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="grid grid--cols-2">
+    <div class="item col--span-2">
+      <div class="content">
+        <span class="title title--small lg:title--large">{{ cf.bean_name | default: "Bean name" }}</span>
+        <span class="description description--base lg:description--large" data-clamp="2">{{ cf.notes | default: "Add tasting notes." }}</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="title_bar">
+  <span class="title">{{ trmnl.plugin_settings.instance_name }}</span>
+  <span class="instance">{{ trmnl.plugin_settings.custom_fields_values.bean_name }}</span>
+</div>

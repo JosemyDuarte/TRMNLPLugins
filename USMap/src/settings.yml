@@ -1,0 +1,84 @@
+---
+strategy: static
+no_screen_padding: 'no'
+dark_mode: 'no'
+static_data: "{}"
+polling_verb: get
+framework_version: 3.4.6
+serverless_language: ''
+refresh_interval_floor: '1440'
+polling_url: ''
+polling_headers:
+polling_body:
+id: 490840
+oauth_enabled: 'false'
+oauth_pkce_enabled: 'no'
+custom_fields:
+- keyname: author_bio
+  field_type: author_bio
+  name: About This Plugin
+  description: Select every US state you’ve explored, track what’s left on your bucket list, and challenge yourself to paint the whole map!
+  category: personal,life
+  email_address: agency@dute.dev
+- keyname: visited
+  field_type: select
+  name: States Visited
+  description: Select every state you have visited. Use Command-click (Mac) or Ctrl-click (Windows/Linux) to select multiple states.
+  help_text: DC and US territories are not included.
+  optional: true
+  multiple: true
+  options:
+  - Alabama: al
+  - Alaska: ak
+  - Arizona: az
+  - Arkansas: ar
+  - California: ca
+  - Colorado: co
+  - Connecticut: ct
+  - Delaware: de
+  - Florida: fl
+  - Georgia: ga
+  - Hawaii: hi
+  - Idaho: id
+  - Illinois: il
+  - Indiana: in
+  - Iowa: ia
+  - Kansas: ks
+  - Kentucky: ky
+  - Louisiana: la
+  - Maine: me
+  - Maryland: md
+  - Massachusetts: ma
+  - Michigan: mi
+  - Minnesota: mn
+  - Mississippi: ms
+  - Missouri: mo
+  - Montana: mt
+  - Nebraska: ne
+  - Nevada: nv
+  - New Hampshire: nh
+  - New Jersey: nj
+  - New Mexico: nm
+  - New York: ny
+  - North Carolina: nc
+  - North Dakota: nd
+  - Ohio: oh
+  - Oklahoma: ok
+  - Oregon: or
+  - Pennsylvania: pa
+  - Rhode Island: ri
+  - South Carolina: sc
+  - South Dakota: sd
+  - Tennessee: tn
+  - Texas: tx
+  - Utah: ut
+  - Vermont: vt
+  - Virginia: va
+  - Washington: wa
+  - West Virginia: wv
+  - Wisconsin: wi
+  - Wyoming: wy
+name: US States Visited
+description: All the US states you've visited
+recipe_overview: "Visualize your travels across America in your TRMNL with this map. Select every US state you’ve explored, track what’s left on your bucket list, and challenge yourself to paint the whole map! Pick your visited states from a single multi-select list in the plugin settings, and the map fills them in and counts them out of all 50. Alaska and Hawaii are shown next to the contiguous states so nothing is left out. The full view shows the whole country, the half views pair the map with your count and percentage, and the quadrant uses one equal-size tile per state so even the smallest states stay readable. Everything renders from a built-in map, with no external services, accounts or scripts."
+refresh_interval: 1440

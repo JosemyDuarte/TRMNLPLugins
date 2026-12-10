@@ -1,0 +1,14 @@
+.venv
+
+# Preview PNGs from scripts/preview.sh are committed (they show how each plugin looks);
+# the HTML renders are not (they change on every run because of append_random ids).
+**/previews/*.html
+
+.DS_STORE
+**/.wrangler
+# Official framework docs fetched by scripts/fetch-framework-docs.sh
+KnowledgeBase/official/
+# Review-only preview variants (scripts/preview.sh --variants)
+**/previews/variants/
+# Skill-eval scratch output (contains local paths)
+.claude/skills/*-workspace/

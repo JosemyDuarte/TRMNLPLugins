@@ -1,0 +1,232 @@
+{%- assign cf = trmnl.plugin_settings.custom_fields_values -%}
+{%- assign state_codes = "al,ak,az,ar,ca,co,ct,de,fl,ga,hi,id,il,in,ia,ks,ky,la,me,md,ma,mi,mn,ms,mo,mt,ne,nv,nh,nj,nm,ny,nc,nd,oh,ok,or,pa,ri,sc,sd,tn,tx,ut,vt,va,wa,wv,wi,wy" | split: "," -%}
+{%- assign visited = cf.visited | default: "" | join: "," | split: "," -%}
+{%- assign seen = "|" -%}
+{%- assign vcount = 0 -%}
+{%- for entry in visited -%}
+  {%- assign normalized_entry = entry | strip | downcase -%}
+  {%- assign code = normalized_entry | split: ":" | last | strip | remove_first: "_" -%}
+  {%- assign token = code | prepend: "|" | append: "|" -%}
+  {%- if state_codes contains code -%}
+    {%- unless seen contains token -%}
+      {%- assign seen = seen | append: code | append: "|" -%}
+      {%- assign vcount = vcount | plus: 1 -%}
+    {%- endunless -%}
+  {%- endif -%}
+{%- endfor -%}
+<div class="layout layout--col layout--center gap--none w--full h--full">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="-1 -1 324 189" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Tile map of visited US states">
+    <desc>Each tile represents one state in approximate geographic position. Black tiles indicate visited states; white tiles indicate unvisited states.</desc>
+    {% if vcount == 0 %}
+    <text x="162" y="16" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#000">Choose states in settings</text>
+    {% else %}
+    <rect x="140" y="7" width="8" height="8" fill="#000"/>
+    <text x="153" y="15" font-family="Arial, sans-serif" font-size="12" fill="#000">Visited</text>
+    {% endif %}
+    <g data-tile="wa">
+      <rect x="0" y="0" width="24" height="24" fill="{% if seen contains '|wa|' %}#000{% else %}#fff{% endif %}" stroke="#000" stroke-width="1"/>
+      <text x="12" y="12" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="{% if seen contains '|wa|' %}#fff{% else %}#000{% endif %}">WA</text>
+    </g>
+    <g data-tile="me">
+      <rect x="297" y="0" width="24" height="24" fill="{% if seen contains '|me|' %}#000{% else %}#fff{% endif %}" stroke="#000" stroke-width="1"/>
+      <text x="309" y="12" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="{% if seen contains '|me|' %}#fff{% else %}#000{% endif %}">ME</text>
+    </g>
+    <g data-tile="or">
+      <rect x="0" y="27" width="24" height="24" fill="{% if seen contains '|or|' %}#000{% else %}#fff{% endif %}" stroke="#000" stroke-width="1"/>
+      <text x="12" y="39" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="{% if seen contains '|or|' %}#fff{% else %}#000{% endif %}">OR</text>
+    </g>
+    <g data-tile="id">
+      <rect x="27" y="27" width="24" height="24" fill="{% if seen contains '|id|' %}#000{% else %}#fff{% endif %}" stroke="#000" stroke-width="1"/>
+      <text x="39" y="39" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="{% if seen contains '|id|' %}#fff{% else %}#000{% endif %}">ID</text>
+    </g>
+    <g data-tile="mt">
+      <rect x="54" y="27" width="24" height="24" fill="{% if seen contains '|mt|' %}#000{% else %}#fff{% endif %}" stroke="#000" stroke-width="1"/>
+      <text x="66" y="39" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="{% if seen contains '|mt|' %}#fff{% else %}#000{% endif %}">MT</text>
+    </g>
+    <g data-tile="nd">
+      <rect x="81" y="27" width="24" height="24" fill="{% if seen contains '|nd|' %}#000{% else %}#fff{% endif %}" stroke="#000" stroke-width="1"/>
+      <text x="93" y="39" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="{% if seen contains '|nd|' %}#fff{% else %}#000{% endif %}">ND</text>
+    </g>
+    <g data-tile="mn">
+      <rect x="108" y="27" width="24" height="24" fill="{% if seen contains '|mn|' %}#000{% else %}#fff{% endif %}" stroke="#000" stroke-width="1"/>
+      <text x="120" y="39" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="{% if seen contains '|mn|' %}#fff{% else %}#000{% endif %}">MN</text>
+    </g>
+    <g data-tile="wi">
+      <rect x="162" y="27" width="24" height="24" fill="{% if seen contains '|wi|' %}#000{% else %}#fff{% endif %}" stroke="#000" stroke-width="1"/>
+      <text x="174" y="39" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="{% if seen contains '|wi|' %}#fff{% else %}#000{% endif %}">WI</text>
+    </g>
+    <g data-tile="mi">
+      <rect x="189" y="27" width="24" height="24" fill="{% if seen contains '|mi|' %}#000{% else %}#fff{% endif %}" stroke="#000" stroke-width="1"/>
+      <text x="201" y="39" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="{% if seen contains '|mi|' %}#fff{% else %}#000{% endif %}">MI</text>
+    </g>
+    <g data-tile="vt">
+      <rect x="243" y="27" width="24" height="24" fill="{% if seen contains '|vt|' %}#000{% else %}#fff{% endif %}" stroke="#000" stroke-width="1"/>
+      <text x="255" y="39" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="{% if seen contains '|vt|' %}#fff{% else %}#000{% endif %}">VT</text>
+    </g>
+    <g data-tile="nh">
+      <rect x="270" y="27" width="24" height="24" fill="{% if seen contains '|nh|' %}#000{% else %}#fff{% endif %}" stroke="#000" stroke-width="1"/>
+      <text x="282" y="39" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="{% if seen contains '|nh|' %}#fff{% else %}#000{% endif %}">NH</text>
+    </g>
+    <g data-tile="ca">
+      <rect x="0" y="54" width="24" height="24" fill="{% if seen contains '|ca|' %}#000{% else %}#fff{% endif %}" stroke="#000" stroke-width="1"/>
+      <text x="12" y="66" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="{% if seen contains '|ca|' %}#fff{% else %}#000{% endif %}">CA</text>
+    </g>
+    <g data-tile="nv">
+      <rect x="27" y="54" width="24" height="24" fill="{% if seen contains '|nv|' %}#000{% else %}#fff{% endif %}" stroke="#000" stroke-width="1"/>
+      <text x="39" y="66" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="{% if seen contains '|nv|' %}#fff{% else %}#000{% endif %}">NV</text>
+    </g>
+    <g data-tile="wy">
+      <rect x="54" y="54" width="24" height="24" fill="{% if seen contains '|wy|' %}#000{% else %}#fff{% endif %}" stroke="#000" stroke-width="1"/>
+      <text x="66" y="66" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="{% if seen contains '|wy|' %}#fff{% else %}#000{% endif %}">WY</text>
+    </g>
+    <g data-tile="sd">
+      <rect x="81" y="54" width="24" height="24" fill="{% if seen contains '|sd|' %}#000{% else %}#fff{% endif %}" stroke="#000" stroke-width="1"/>
+      <text x="93" y="66" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="{% if seen contains '|sd|' %}#fff{% else %}#000{% endif %}">SD</text>
+    </g>
+    <g data-tile="ia">
+      <rect x="108" y="54" width="24" height="24" fill="{% if seen contains '|ia|' %}#000{% else %}#fff{% endif %}" stroke="#000" stroke-width="1"/>
+      <text x="120" y="66" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="{% if seen contains '|ia|' %}#fff{% else %}#000{% endif %}">IA</text>
+    </g>
+    <g data-tile="il">
+      <rect x="135" y="54" width="24" height="24" fill="{% if seen contains '|il|' %}#000{% else %}#fff{% endif %}" stroke="#000" stroke-width="1"/>
+      <text x="147" y="66" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="{% if seen contains '|il|' %}#fff{% else %}#000{% endif %}">IL</text>
+    </g>
+    <g data-tile="in">
+      <rect x="162" y="54" width="24" height="24" fill="{% if seen contains '|in|' %}#000{% else %}#fff{% endif %}" stroke="#000" stroke-width="1"/>
+      <text x="174" y="66" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="{% if seen contains '|in|' %}#fff{% else %}#000{% endif %}">IN</text>
+    </g>
+    <g data-tile="oh">
+      <rect x="189" y="54" width="24" height="24" fill="{% if seen contains '|oh|' %}#000{% else %}#fff{% endif %}" stroke="#000" stroke-width="1"/>
+      <text x="201" y="66" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="{% if seen contains '|oh|' %}#fff{% else %}#000{% endif %}">OH</text>
+    </g>
+    <g data-tile="pa">
+      <rect x="216" y="54" width="24" height="24" fill="{% if seen contains '|pa|' %}#000{% else %}#fff{% endif %}" stroke="#000" stroke-width="1"/>
+      <text x="228" y="66" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="{% if seen contains '|pa|' %}#fff{% else %}#000{% endif %}">PA</text>
+    </g>
+    <g data-tile="ny">
+      <rect x="243" y="54" width="24" height="24" fill="{% if seen contains '|ny|' %}#000{% else %}#fff{% endif %}" stroke="#000" stroke-width="1"/>
+      <text x="255" y="66" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="{% if seen contains '|ny|' %}#fff{% else %}#000{% endif %}">NY</text>
+    </g>
+    <g data-tile="ma">
+      <rect x="270" y="54" width="24" height="24" fill="{% if seen contains '|ma|' %}#000{% else %}#fff{% endif %}" stroke="#000" stroke-width="1"/>
+      <text x="282" y="66" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="{% if seen contains '|ma|' %}#fff{% else %}#000{% endif %}">MA</text>
+    </g>
+    <g data-tile="ut">
+      <rect x="27" y="81" width="24" height="24" fill="{% if seen contains '|ut|' %}#000{% else %}#fff{% endif %}" stroke="#000" stroke-width="1"/>
+      <text x="39" y="93" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="{% if seen contains '|ut|' %}#fff{% else %}#000{% endif %}">UT</text>
+    </g>
+    <g data-tile="co">
+      <rect x="54" y="81" width="24" height="24" fill="{% if seen contains '|co|' %}#000{% else %}#fff{% endif %}" stroke="#000" stroke-width="1"/>
+      <text x="66" y="93" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="{% if seen contains '|co|' %}#fff{% else %}#000{% endif %}">CO</text>
+    </g>
+    <g data-tile="ne">
+      <rect x="81" y="81" width="24" height="24" fill="{% if seen contains '|ne|' %}#000{% else %}#fff{% endif %}" stroke="#000" stroke-width="1"/>
+      <text x="93" y="93" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="{% if seen contains '|ne|' %}#fff{% else %}#000{% endif %}">NE</text>
+    </g>
+    <g data-tile="mo">
+      <rect x="108" y="81" width="24" height="24" fill="{% if seen contains '|mo|' %}#000{% else %}#fff{% endif %}" stroke="#000" stroke-width="1"/>
+      <text x="120" y="93" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="{% if seen contains '|mo|' %}#fff{% else %}#000{% endif %}">MO</text>
+    </g>
+    <g data-tile="ky">
+      <rect x="135" y="81" width="24" height="24" fill="{% if seen contains '|ky|' %}#000{% else %}#fff{% endif %}" stroke="#000" stroke-width="1"/>
+      <text x="147" y="93" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="{% if seen contains '|ky|' %}#fff{% else %}#000{% endif %}">KY</text>
+    </g>
+    <g data-tile="wv">
+      <rect x="162" y="81" width="24" height="24" fill="{% if seen contains '|wv|' %}#000{% else %}#fff{% endif %}" stroke="#000" stroke-width="1"/>
+      <text x="174" y="93" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="{% if seen contains '|wv|' %}#fff{% else %}#000{% endif %}">WV</text>
+    </g>
+    <g data-tile="va">
+      <rect x="189" y="81" width="24" height="24" fill="{% if seen contains '|va|' %}#000{% else %}#fff{% endif %}" stroke="#000" stroke-width="1"/>
+      <text x="201" y="93" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="{% if seen contains '|va|' %}#fff{% else %}#000{% endif %}">VA</text>
+    </g>
+    <g data-tile="md">
+      <rect x="216" y="81" width="24" height="24" fill="{% if seen contains '|md|' %}#000{% else %}#fff{% endif %}" stroke="#000" stroke-width="1"/>
+      <text x="228" y="93" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="{% if seen contains '|md|' %}#fff{% else %}#000{% endif %}">MD</text>
+    </g>
+    <g data-tile="nj">
+      <rect x="243" y="81" width="24" height="24" fill="{% if seen contains '|nj|' %}#000{% else %}#fff{% endif %}" stroke="#000" stroke-width="1"/>
+      <text x="255" y="93" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="{% if seen contains '|nj|' %}#fff{% else %}#000{% endif %}">NJ</text>
+    </g>
+    <g data-tile="ct">
+      <rect x="270" y="81" width="24" height="24" fill="{% if seen contains '|ct|' %}#000{% else %}#fff{% endif %}" stroke="#000" stroke-width="1"/>
+      <text x="282" y="93" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="{% if seen contains '|ct|' %}#fff{% else %}#000{% endif %}">CT</text>
+    </g>
+    <g data-tile="ri">
+      <rect x="297" y="81" width="24" height="24" fill="{% if seen contains '|ri|' %}#000{% else %}#fff{% endif %}" stroke="#000" stroke-width="1"/>
+      <text x="309" y="93" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="{% if seen contains '|ri|' %}#fff{% else %}#000{% endif %}">RI</text>
+    </g>
+    <g data-tile="az">
+      <rect x="27" y="108" width="24" height="24" fill="{% if seen contains '|az|' %}#000{% else %}#fff{% endif %}" stroke="#000" stroke-width="1"/>
+      <text x="39" y="120" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="{% if seen contains '|az|' %}#fff{% else %}#000{% endif %}">AZ</text>
+    </g>
+    <g data-tile="nm">
+      <rect x="54" y="108" width="24" height="24" fill="{% if seen contains '|nm|' %}#000{% else %}#fff{% endif %}" stroke="#000" stroke-width="1"/>
+      <text x="66" y="120" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="{% if seen contains '|nm|' %}#fff{% else %}#000{% endif %}">NM</text>
+    </g>
+    <g data-tile="ks">
+      <rect x="81" y="108" width="24" height="24" fill="{% if seen contains '|ks|' %}#000{% else %}#fff{% endif %}" stroke="#000" stroke-width="1"/>
+      <text x="93" y="120" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="{% if seen contains '|ks|' %}#fff{% else %}#000{% endif %}">KS</text>
+    </g>
+    <g data-tile="ar">
+      <rect x="108" y="108" width="24" height="24" fill="{% if seen contains '|ar|' %}#000{% else %}#fff{% endif %}" stroke="#000" stroke-width="1"/>
+      <text x="120" y="120" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="{% if seen contains '|ar|' %}#fff{% else %}#000{% endif %}">AR</text>
+    </g>
+    <g data-tile="tn">
+      <rect x="135" y="108" width="24" height="24" fill="{% if seen contains '|tn|' %}#000{% else %}#fff{% endif %}" stroke="#000" stroke-width="1"/>
+      <text x="147" y="120" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="{% if seen contains '|tn|' %}#fff{% else %}#000{% endif %}">TN</text>
+    </g>
+    <g data-tile="nc">
+      <rect x="162" y="108" width="24" height="24" fill="{% if seen contains '|nc|' %}#000{% else %}#fff{% endif %}" stroke="#000" stroke-width="1"/>
+      <text x="174" y="120" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="{% if seen contains '|nc|' %}#fff{% else %}#000{% endif %}">NC</text>
+    </g>
+    <g data-tile="sc">
+      <rect x="189" y="108" width="24" height="24" fill="{% if seen contains '|sc|' %}#000{% else %}#fff{% endif %}" stroke="#000" stroke-width="1"/>
+      <text x="201" y="120" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="{% if seen contains '|sc|' %}#fff{% else %}#000{% endif %}">SC</text>
+    </g>
+    <g data-tile="de">
+      <rect x="216" y="108" width="24" height="24" fill="{% if seen contains '|de|' %}#000{% else %}#fff{% endif %}" stroke="#000" stroke-width="1"/>
+      <text x="228" y="120" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="{% if seen contains '|de|' %}#fff{% else %}#000{% endif %}">DE</text>
+    </g>
+    <g data-tile="ok">
+      <rect x="81" y="135" width="24" height="24" fill="{% if seen contains '|ok|' %}#000{% else %}#fff{% endif %}" stroke="#000" stroke-width="1"/>
+      <text x="93" y="147" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="{% if seen contains '|ok|' %}#fff{% else %}#000{% endif %}">OK</text>
+    </g>
+    <g data-tile="la">
+      <rect x="108" y="135" width="24" height="24" fill="{% if seen contains '|la|' %}#000{% else %}#fff{% endif %}" stroke="#000" stroke-width="1"/>
+      <text x="120" y="147" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="{% if seen contains '|la|' %}#fff{% else %}#000{% endif %}">LA</text>
+    </g>
+    <g data-tile="ms">
+      <rect x="135" y="135" width="24" height="24" fill="{% if seen contains '|ms|' %}#000{% else %}#fff{% endif %}" stroke="#000" stroke-width="1"/>
+      <text x="147" y="147" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="{% if seen contains '|ms|' %}#fff{% else %}#000{% endif %}">MS</text>
+    </g>
+    <g data-tile="al">
+      <rect x="162" y="135" width="24" height="24" fill="{% if seen contains '|al|' %}#000{% else %}#fff{% endif %}" stroke="#000" stroke-width="1"/>
+      <text x="174" y="147" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="{% if seen contains '|al|' %}#fff{% else %}#000{% endif %}">AL</text>
+    </g>
+    <g data-tile="ga">
+      <rect x="189" y="135" width="24" height="24" fill="{% if seen contains '|ga|' %}#000{% else %}#fff{% endif %}" stroke="#000" stroke-width="1"/>
+      <text x="201" y="147" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="{% if seen contains '|ga|' %}#fff{% else %}#000{% endif %}">GA</text>
+    </g>
+    <g data-tile="ak">
+      <rect x="0" y="162" width="24" height="24" fill="{% if seen contains '|ak|' %}#000{% else %}#fff{% endif %}" stroke="#000" stroke-width="1"/>
+      <text x="12" y="174" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="{% if seen contains '|ak|' %}#fff{% else %}#000{% endif %}">AK</text>
+    </g>
+    <g data-tile="hi">
+      <rect x="54" y="162" width="24" height="24" fill="{% if seen contains '|hi|' %}#000{% else %}#fff{% endif %}" stroke="#000" stroke-width="1"/>
+      <text x="66" y="174" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="{% if seen contains '|hi|' %}#fff{% else %}#000{% endif %}">HI</text>
+    </g>
+    <g data-tile="tx">
+      <rect x="108" y="162" width="24" height="24" fill="{% if seen contains '|tx|' %}#000{% else %}#fff{% endif %}" stroke="#000" stroke-width="1"/>
+      <text x="120" y="174" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="{% if seen contains '|tx|' %}#fff{% else %}#000{% endif %}">TX</text>
+    </g>
+    <g data-tile="fl">
+      <rect x="189" y="162" width="24" height="24" fill="{% if seen contains '|fl|' %}#000{% else %}#fff{% endif %}" stroke="#000" stroke-width="1"/>
+      <text x="201" y="174" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="{% if seen contains '|fl|' %}#fff{% else %}#000{% endif %}">FL</text>
+    </g>
+  </svg>
+</div>
+<div class="title_bar">
+  <img class="image image-dither" src="https://trmnl.com/rails/active_storage/blobs/proxy/eyJfcmFpbHMiOnsiZGF0YSI6MTkyNzQ3OTEsInB1ciI6ImJsb2JfaWQifX0=--6663ed773fd6109fdc3956815358274b8770a562/output-onlinepngtools.png">
+  <span class="title title--small lg:title--base">{{ trmnl.plugin_settings.instance_name | default: "US States Visited" | escape }}</span>
+  <span class="instance label label--small lg:label--base portrait:hidden">{{ vcount }} / 50</span>
+</div>

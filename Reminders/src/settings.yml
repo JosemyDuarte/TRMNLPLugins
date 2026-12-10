@@ -1,0 +1,133 @@
+---
+strategy: webhook
+no_screen_padding: 'no'
+dark_mode: 'no'
+static_data: ''
+polling_verb: get
+framework_version: 3.4.6
+serverless_language: javascript
+refresh_interval_floor: ''
+polling_url: ''
+polling_headers:
+polling_body:
+id: 336201
+oauth_enabled: 'false'
+oauth_pkce_enabled: 'no'
+oauth_authorize_url: ''
+oauth_token_url: ''
+oauth_scopes: ''
+oauth_scope_separator: ''
+oauth_refresh_url: ''
+oauth_auth_params: ''
+oauth_token_site: ''
+oauth_token_request_auth_method: ''
+oauth_body_format: ''
+oauth_token_response_metadata: ''
+oauth_authorization_method: ''
+oauth_refresh_params: ''
+oauth_token_field_name: ''
+oauth_expiry_field_name: ''
+oauth_expiry_strategy: ''
+oauth_fixed_expiry_ms: ''
+custom_fields:
+- keyname: author_bio
+  field_type: author_bio
+  name: About This Plugin
+  description: |
+    Show your Apple Reminders by using TRMNL Official companion app to sync with your display. <b style="color:red">Fork it, don't install.</b>
+    <br></br>
+    See instructions on how to use TRMNL App <a href=https://help.trmnl.com/en/articles/12294875-trmnl-companion-for-ios>here</a>. Choose this plugin to share your Reminders from there.
+  category: calendar,personal
+  email_address: agency@dute.dev
+- keyname: title_lines
+  field_type: number
+  default: 1
+  min: 1
+  max: 9
+  name: Title Lines
+  description: How many maximum lines do you want titles to be displayed over?
+- keyname: show_dates_and_times
+  field_type: boolean
+  default: true
+  name: Dates and Times
+  description: Do you want dates/times shown for reminders?
+  conditional_validation:
+  - when: false
+    hidden:
+    - date_format
+    - time_format
+    - date_day_name
+    - group_upcoming_by_day
+    - show_any_time
+- keyname: date_format
+  field_type: select
+  options:
+  - 31 Jan 2025
+  - '2025-01-31'
+  - 31/01/2025
+  - 01/31/2025
+  default: 31_jan_2025
+  name: Date Formatting
+  description: How do you want dates to be formatted? (will have no effect if dates are not shown)
+- keyname: date_day_name
+  field_type: boolean
+  default: true
+  name: Display Day Names?
+  description: Do you want day names shown in front of dates? (will have no effect if dates are not shown)
+- keyname: group_upcoming_by_day
+  field_type: boolean
+  default: true
+  name: Group Upcoming by Day
+  description: Do you want Upcoming reminders grouped under a header per day? Turn it off to show the date on every reminder instead. Only applies to the full layout (will have no effect if dates are not shown).
+- keyname: show_any_time
+  field_type: boolean
+  default: true
+  name: Show "Any time" Label
+  description: Do you want reminders without a date to show the "Any time" label? (will have no effect if dates are not shown)
+- keyname: time_format
+  field_type: select
+  options:
+  - 12 hours
+  - 24 hours (leading zeroes 08:45)
+  - 24 hours (no leading zeroes 8:45)
+  default: 24_hours_(leading_zeroes_08:45)
+  name: Time Formatting
+  description: How do you want times to be formatted? (will have no effect if times are not shown)
+- keyname: show_list_names
+  field_type: boolean
+  default: true
+  name: List Names
+  description: Do you want list names shown for reminders?
+- keyname: show_notes
+  field_type: boolean
+  default: true
+  name: Notes
+  description: Do you want notes shown for reminders?
+  conditional_validation:
+  - when: false
+    hidden:
+    - note_lines
+- keyname: note_lines
+  field_type: number
+  default: 2
+  min: 1
+  max: 9
+  name: Note Lines
+  description: How many maximum lines do you want notes to be displayed over (will have no effect if notes are not shown)?
+- keyname: right_label
+  field_type: select
+  options:
+  - Attribution
+  - Your Name
+  - Blank
+  default: attribution
+  name: Right Label
+  description: What do you want shown on the right of the title bar?
+- keyname: webhook_url
+  field_type: copyable_webhook_url
+  name: Webhook URL
+  description: You can also push data yourself to this plugin by using this URL. Useful if you want to create your own Apple Shortcut. Ignore it if you are using TRMNL Companion to sync.
+  help_text: This will populate once the plugin has been created/saved.
+name: Apple Reminders Companion
+description: 'Apple Reminders + TRMNL Companion '
+refresh_interval: 60

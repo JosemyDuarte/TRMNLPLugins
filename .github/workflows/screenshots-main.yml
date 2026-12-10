@@ -1,0 +1,93 @@
+name: Screenshots (main)
+
+# Keeps the committed preview screenshots on main in sync with the code: after a
+# merge, re-render the plugins whose source changed and commit their PNGs to main.
+#
+# Loop guards (any one is enough):
+#   1. `paths` ignores previews/, so the bot's own screenshot commit can't match.
+#   2. The bot commit says [skip ci], which GitHub honours for push/PR workflows.
+#   3. The job skips when github-actions[bot] pushed.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "*/src/**"
+      - "*/.trmnlp.yml"
+      - "scripts/preview.sh"
+      - "scripts/lib/env.sh"
+      - ".github/workflows/screenshots-main.yml"
+  workflow_dispatch: # re-render every plugin
+
+permissions:
+  contents: read
+
+concurrency:
+  group: screenshots-main
+  cancel-in-progress: false # queue: each run renders and commits on top of the latest main
+
+jobs:
+  render:
+    name: Render and commit screenshots
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Pick plugins to render
+        id: plugins
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: |
+          all=$(ls -d */src 2>/dev/null | cut -d/ -f1 | sort)
+          if [ "${GITHUB_EVENT_NAME}" != "push" ] || ! git cat-file -e "${BEFORE}^{commit}" 2>/dev/null; then
+            plugins="${all}"  # manual run, or no usable "before" commit: render everything
+          else
+            changed=$(git diff --name-only "${BEFORE}" "${AFTER}")
+            if printf '%s\n' "${changed}" | grep -qE '^(scripts/preview\.sh|scripts/lib/env\.sh|\.github/workflows/screenshots-main\.yml)$'; then
+              plugins="${all}"  # the renderer itself changed
+            else
+              plugins=$(printf '%s\n' "${changed}" | grep -v '^[^/]*/previews/' | cut -d/ -f1 | sort -u | comm -12 - <(printf '%s\n' "${all}"))
+            fi
+          fi
+          echo "list=$(echo ${plugins})" >> "${GITHUB_OUTPUT}"
+          echo "Render: ${plugins:-nothing}" | tr '\n' ' '; echo
+
+      - name: Render previews
+        if: steps.plugins.outputs.list != ''
+        env:
+          PLUGINS: ${{ steps.plugins.outputs.list }}
+        run: |
+          for plugin in ${PLUGINS}; do
+            ./scripts/preview.sh "${plugin}"
+          done
+
+      - name: Commit changed screenshots to main
+        if: steps.plugins.outputs.list != ''
+        env:
+          PLUGINS: ${{ steps.plugins.outputs.list }}
+        run: |
+          paths=""
+          for plugin in ${PLUGINS}; do paths="${paths} ${plugin}/previews/*.png"; done
+          git add -- ${paths}
+          if git diff --cached --quiet; then
+            echo "Screenshots on main are up to date."
+            exit 0
+          fi
+          git diff --cached --stat
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "[skip ci] Regenerate preview screenshots" \
+                     -m "Rendered by the Screenshots (main) workflow for: ${PLUGINS}"
+          # main may have moved while rendering: rebase the PNG-only commit and retry.
+          for attempt in 1 2 3; do
+            git push origin HEAD:main && exit 0
+            git pull --rebase origin main
+          done
+          echo "::error::Could not push the screenshots to main after 3 attempts."
+          exit 1
